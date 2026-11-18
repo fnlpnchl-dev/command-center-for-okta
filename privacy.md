@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: October 29, 2026 (version 1.18.0)
+Last updated: November 7, 2026 (version 1.22.0)
 
 ## The short version
 
@@ -43,6 +43,11 @@ screen you open, that can include:
 - event hooks and inline hooks, and API tokens with the admin roles of the people who own them
 - administrator role assignments
 - System Log events
+- Okta's own policy simulation, when you run one in Authentication diagnostics:
+  which policy and rule of each kind would apply to the person or groups you
+  chose signing in to the application you chose. What you chose (by Okta id),
+  and any address, zone, device or risk level you set, is sent to your own Okta
+  org and nowhere else
 
 This is your own Okta directory data, read with your own permissions. The
 extension cannot see anything your Okta administrator role cannot already see.
@@ -90,6 +95,7 @@ computer, in this browser profile. None of it is sent anywhere.
 | `workflowChecks` | which follow-up checks Workflows › Health runs |
 | `liveStrip` | whether Live activity is on, how often it checks, and when it pauses |
 | `massThreshold` | how many of one kind of change within an hour the home calls a mass change |
+| `diagView` | whether Authentication diagnostics shows its Beginner or its Engineer view |
 | `exportColumns`, `exportPreamble` | the columns you chose for exports, and whether files start with a description of themselves |
 | `assistant` | the Assistant's endpoint, model name, and how its key is sent, when you connect a model |
 | `assistantKeyKept` | the Assistant's key, only if you tick **Remember the key on this computer**; otherwise it is held in memory, below |
@@ -112,6 +118,10 @@ so one org's data is never shown in another:
 | Privileged applications | which applications you marked as privileged | you marked them |
 | Since you last looked | the counts on the home screen the last time you saw it, so it can show what changed | you opened the home screen |
 | Saved reports | up to 50 Assistant reports: the words you asked with, and the plan, which is the reads it makes (searches, and groups and applications by the name you used or the Okta id you chose) and the steps that combine them. Never what a report found | you pressed **Save as a report**, so it runs again without the model |
+| Pinned sign-ins | for up to 50 applications, the one sign-in you pinned as working: the addresses, names, formats, algorithms and certificate fingerprints it carried, the names of the attributes and claims it sent, and the person masked. Once the System Log was read for it, also its steps by title, the authenticators and policy rules Okta named, the network it came from as a prefix (`203.0.113.x`, never the full address), its platform, browser and country, the errors Okta reported, and how long it took. Never a code, token, assertion, verifier or attribute value | you pressed **Pin as the working sign-in**, so later sign-ins to the application can be compared with it. **Unpin** removes it |
+| Sign-in watch | up to 10 applications you chose, by Okta id and label, and your thresholds: the window, a failure count, a failure rate, a rise against the window before, and a count of failed authenticator prompts | you added an application under Authentication diagnostics › Health › **Sign-in watch**. **Stop watching** removes it |
+| Trace audit | for each trace, imported file or message, and past sign-in diagnosed here: when, by whom (your login), which application, and the verdict. Up to 200 lines. Nothing from the sign-in itself | on unless you turn it off under **Trace settings and audit**, where it can be cleared |
+| Trace settings | how long summaries of recent sign-ins are kept, and whether the trace audit is on | you changed them |
 
 **Screens kept so they show at once, per org.** So that the home screen,
 Groups, Applications, Rules, Certificates and where a group is pushed show
@@ -166,7 +176,11 @@ it is never written to disk, and Chrome clears it when it closes. It holds:
   are assigned, with what each assignment sets.
 
 The Assistant's key is held there too, unless you ask for it to be
-remembered on this computer.
+remembered on this computer. So is the last sign-in watch check: for each
+application on it, its counts of sign-ins and failures for the window and the
+one before, Okta's most frequent reason, its count of failed authenticator
+prompts, and which thresholds it crossed. No person is named in it, and it is
+read again after ten minutes.
 
 **Sync** on each of those reads it from Okta again, and the panel's refresh
 button lets all of it go. An application with too many people to hold is not held, and
@@ -216,6 +230,17 @@ it against Okta itself, read only, through the same path as every other screen.
 What you type is your own: if you type a person's name, it is sent as you
 typed it.
 
+**Explain with the Assistant, on a traced sign-in.** Authentication
+diagnostics can ask your connected model to explain a trace's diagnosis in
+plain words. Nothing is sent until you press **Explain with the Assistant**,
+see exactly what would be sent, and press **Send**. What is sent is the
+diagnosis's own findings, in words: each step of the sign-in and how far it
+got, and each finding's title, what happened, why it matters and what to
+check. People's names, logins and email addresses are masked. No SAML message,
+token, code, assertion, System Log entry or other value read from Okta or the
+browser is sent. The answer is shown labelled as AI-generated, beside the
+findings it was given.
+
 **The key** is held in the browser's memory until Chrome closes, unless you
 tick **Remember the key on this computer**, which writes it to the extension's
 storage on this computer. It is sent only to the endpoint, in the header you
@@ -247,9 +272,22 @@ yourself. That is deliberate: your organization's audit trail stays accurate.
 The extension cannot change anything in Okta. This is enforced in three
 independent places:
 
-1. the script on the console page accepts only `GET` and `HEAD` requests
+1. the script on the console page accepts only `GET` and `HEAD` requests, with
+   the one exception below
 2. it rejects any path that is not a same-origin `/api/v1/` path
 3. there is no interface anywhere in the extension that submits a change
+
+**The one exception is Okta's policy simulation**, the API behind Okta's own
+Access Testing Tool. It is a `POST` because Okta defines it that way, but it
+changes nothing: Okta reads your policies and answers which rules would apply.
+The extension sends it to exactly one path,
+`/api/v1/policies/simulate?expand=EVALUATED&expand=RULE`, and nowhere else. The
+script on the console page builds the request body itself from a fixed set of
+checked fields (an application, a person or groups, and optionally an address,
+zones, a device and a risk level, each by Okta id or a fixed value) and refuses
+the whole request if anything else is present. No other path can be sent
+anything but a read. Like every read, it appears in your System Log attributed
+to you.
 
 The rule builder and policy builder validate and explain what you write and
 produce what Okta would need, but they cannot save. You copy the result into
@@ -268,7 +306,127 @@ https://*.okta-emea.com/admin/*    https://*.okta-emea.com/report*
 ```
 
 It does not run on Okta sign-in pages, on end-user dashboards, or on any other
-website, and it cannot see which other sites you visit.
+website, and it cannot see which other sites you visit, with one exception you
+start yourself: a live trace, below.
+
+## Sign-ins from somewhere else, past sign-ins, and sign-in health
+
+Authentication diagnostics › **Inspect** analyzes a sign-in that did not happen
+in this browser:
+
+- **A HAR file** someone exported from their browser. It is read in the side
+  panel, and from it only what a live trace keeps is taken (below): SAML and
+  OAuth parameters, each response's status, redirect address, content type and
+  Okta's request id, and the tokens or error in Okta's token responses. Cookies,
+  `Authorization` headers and what was typed into Okta's sign-in are never
+  read. The file's text is dropped once read; what is taken is held in the
+  panel's memory like a trace's, and never stored or sent.
+- **A pasted SAML message, token or address**, read the same way.
+- **An application's or identity provider's SAML metadata**, compared with its
+  settings in Okta, read through your Admin Console session. The metadata is
+  not kept.
+
+To verify a pasted or imported token's signature, the extension uses the keys
+in the file when it holds them, or, for one of your org's own authorization
+servers, reads that server and its keys through your Admin Console session,
+and only when the server's issuer is exactly the token's.
+
+**Past sign-ins** reads one person's System Log events for a window you choose,
+and **Health** reads your org's sign-ins to applications for a window, up to
+3,000 events, through your Admin Console session like any other read, and only
+when you ask. Health's certificate rollover reads nothing new: it uses the
+check the Certificates screen keeps.
+
+**Sign-in watch** reads the System Log for the applications you put on it:
+their sign-ins, refusals, policy decisions and token requests, and failed
+authenticator prompts, for your window and the one before, up to 3,000 events.
+It reads only while the side panel is open, when Needs attention opens or
+refreshes or when you press **Check now**, and at most once every ten minutes.
+Nothing runs while the panel is closed, nothing runs on a timer, and nothing
+sends a notification. When Okta's rate limit is low it shows the last check
+and says so.
+
+**Investigate** reads, for the person and application you pick: the person,
+their groups and authenticators, the application and its assignment, its
+signing keys, network zones, the global session and application sign-in
+policies and their rules, Okta's policy simulation, and the person's System
+Log events for a window. It writes nothing; **Preview the fix** shows what a
+change would look like and changes nothing in Okta.
+
+**Compare** sets two kept sign-ins side by side: recent ones, pinned ones, or a
+file you import. An imported file is read in the side panel, held in memory
+until the panel closes, and never sent anywhere; one from another Okta org is
+refused, so two orgs' sign-ins are never mixed. **Save this comparison** writes
+both sign-ins' profiles (above, with the person masked) and the changes to your
+downloads folder.
+
+**Guided examples** are made up in the side panel: an example org on a reserved
+name, a made-up person and applications, System Log events written for the
+example and marked synthetic, and messages signed with a key made in the
+browser for it. Nothing is read from Okta, nothing is kept, and the key is
+dropped when the panel closes.
+
+**Shareable reports (HTML)**, from Investigate or a sign-in's Export menu, are
+shown to you first in a frame that runs no script, and written to your
+downloads folder only when you press **Download HTML**. Like the other reports
+they hold no code, token, assertion, verifier, cookie or password, and people
+are masked unless you tick the box to include them.
+
+## The live tracer, when you start a trace
+
+Authentication diagnostics › **Live tracer** shows the steps of one sign-in as
+it happens. It does nothing until you press **Start trace**, and then:
+
+- **Chrome asks you first.** It shows you the sites the trace will watch (your
+  Okta org's sign-in address, its custom domains, and the addresses of the
+  application you chose, each with why) and asks you to allow the extension
+  to see requests to exactly those. That is the optional `webRequest`
+  permission and those sites' host access. Both are given back when the trace
+  stops: when you press **Stop trace**, when you close its tab, or after ten
+  minutes, whichever is first. A site you had already allowed for something
+  else is left as it was.
+- **Only one tab is watched**, a new one the trace opens. Nothing in any other
+  tab or window is seen. It uses this browser profile's sign-ins.
+- **What is read, by name and nothing else:** the SAML messages and OAuth /
+  OpenID Connect parameters a sign-in carries in its addresses and form posts
+  (`SAMLRequest`, `SAMLResponse`, `RelayState`; `client_id`, `redirect_uri`,
+  `scope`, `state`, `nonce`, the PKCE challenge and verifier, the code, and
+  any error), and from each response only its status, its `Location`, its
+  content type and Okta's request id. Every other parameter is kept as its
+  name only.
+- **What is never read:** cookies (the extension never asks Chrome for them),
+  `Authorization` headers, and anything you type into Okta's sign-in, whose
+  requests are recorded only by the name of the step and whether it
+  succeeded. A client secret, password or refresh token in a request is
+  recorded as present, never its value.
+- **Where it goes:** nowhere. Codes, tokens, assertions and PKCE verifiers are
+  held in the side panel's memory to be decoded and checked, are never shown on
+  screen, and are dropped ten minutes after the trace stops, or when the panel
+  closes. The worker holds them in memory only until the panel collects them.
+  What is kept, in memory for the browser session and for 30 minutes unless
+  you choose 2 hours or until Chrome closes, is a summary: each step's kind,
+  status and address without values, each check's result, the names, formats
+  and fingerprints a comparison needs, and people's identifiers masked.
+- **Two reads beyond your Okta session:** to verify an OpenID Connect token's
+  signature, the extension fetches your authorization server's published keys
+  (its `/.well-known/openid-configuration` and `/v1/keys`), only from your
+  Okta org or its custom domains, without cookies, while the trace runs. To
+  verify a SAML signature it reads the application's signing certificate from
+  Okta, through your Admin Console session, like any other read.
+- **DevTools.** An application that exchanges its code from the browser gets
+  its tokens in a response body, which Chrome only lets DevTools read. If you
+  open DevTools on the trace's tab, the extension's DevTools page reads the
+  body of responses from Okta's token endpoints in that tab, and nothing else,
+  and only while a trace runs there.
+- **Okta's own record.** When a trace stops, the extension reads your org's
+  System Log for the trace's few minutes, for the person who signed in or the
+  application, through your Admin Console session like any other read, and
+  shows Okta's events beside the browser's steps. **Read the System Log
+  again** reads it once more; nothing is read in the background.
+- **Copying and downloading** a trace's summary or report leaves out every
+  code, token, assertion and verifier, and masks people unless you tick
+  **Show people's identifiers**. A report names your org, you, and when it was
+  made. It is saved where your browser saves downloads, and nowhere else.
 
 ## Third parties
 
@@ -288,7 +446,9 @@ direction, and nothing else.
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
-| optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. Nothing is asked for at install |
+| optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; given back when it stops. Nothing is asked for at install |
+| optional `webRequest` | asked for only when you start a live trace, to see that trace tab's requests to the sites it lists; given back when the trace stops |
+| DevTools page (no permission) | while DevTools is open on a live trace's tab, read the responses of Okta's token endpoints there; nothing otherwise |
 
 ## Children
 
