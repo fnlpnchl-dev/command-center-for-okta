@@ -1,6 +1,6 @@
 # Command Center for Okta
 
-A read-only side panel for Okta administrators, by Fenil Panchal.
+A read-only side panel for Okta administrators, by [Fenil Panchal](https://www.linkedin.com/in/fenil-panchal-54075a48/).
 
 It sits beside the Okta admin console and answers the questions the console
 makes you assemble by hand: how each person got each application, what a group

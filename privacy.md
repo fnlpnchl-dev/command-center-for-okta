@@ -97,7 +97,7 @@ computer, in this browser profile. None of it is sent anywhere.
 | `massThreshold` | how many of one kind of change within an hour the home calls a mass change |
 | `diagView` | whether Authentication diagnostics shows its Beginner or its Engineer view |
 | `exportColumns`, `exportPreamble` | the columns you chose for exports, and whether files start with a description of themselves |
-| `assistant` | the Assistant's endpoint, model name, and how its key is sent, when you connect a model |
+| `assistant` | the Assistant's provider, endpoint, model name, effort, and how its key is sent, when you connect a model |
 | `assistantKeyKept` | the Assistant's key, only if you tick **Remember the key on this computer**; otherwise it is held in memory, below |
 | `schemaVersion` | the layout of this storage, so an update can carry it forward |
 
@@ -117,6 +117,7 @@ so one org's data is never shown in another:
 | Access reviews | the people and access under review, your decisions, and your comments | you started a review |
 | Privileged applications | which applications you marked as privileged | you marked them |
 | Since you last looked | the counts on the home screen the last time you saw it, so it can show what changed | you opened the home screen |
+| Recent requests | the last 6 requests you typed into the Assistant, word for word, to ask again with a click | you pressed **Ask**. **Clear**, beside them, removes them |
 | Saved reports | up to 50 Assistant reports: the words you asked with, and the plan, which is the reads it makes (searches, and groups and applications by the name you used or the Okta id you chose) and the steps that combine them. Never what a report found | you pressed **Save as a report**, so it runs again without the model |
 | Pinned sign-ins | for up to 50 applications, the one sign-in you pinned as working: the addresses, names, formats, algorithms and certificate fingerprints it carried, the names of the attributes and claims it sent, and the person masked. Once the System Log was read for it, also its steps by title, the authenticators and policy rules Okta named, the network it came from as a prefix (`203.0.113.x`, never the full address), its platform, browser and country, the errors Okta reported, and how long it took. Never a code, token, assertion, verifier or attribute value | you pressed **Pin as the working sign-in**, so later sign-ins to the application can be compared with it. **Unpin** removes it |
 | Sign-in watch | up to 10 applications you chose, by Okta id and label, and your thresholds: the window, a failure count, a failure rate, a rise against the window before, and a count of failed authenticator prompts | you added an application under Authentication diagnostics › Health › **Sign-in watch**. **Stop watching** removes it |
@@ -176,7 +177,11 @@ it is never written to disk, and Chrome clears it when it closes. It holds:
   are assigned, with what each assignment sets.
 
 The Assistant's key is held there too, unless you ask for it to be
-remembered on this computer. So is the last sign-in watch check: for each
+remembered on this computer. A key belongs to its address: connecting the
+Assistant to another address forgets it, so it is never sent anywhere but
+where you entered it. The Assistant's earlier answers in this session are held
+in the panel's own memory, not in storage, and go when it closes: the answers
+the model gave, which are plans, never what they found. So is the last sign-in watch check: for each
 application on it, its counts of sign-ins and failures for the window and the
 one before, Okta's most frequent reason, its count of failed authenticator
 prompts, and which thresholds it crossed. No person is named in it, and it is
@@ -208,9 +213,9 @@ the panel closes or the worker stops.
 
 ## The Assistant, when you connect a model
 
-The Assistant is off until you connect a model to it: an endpoint that takes
-a Chat Completions request, the name of a model, and a key if the endpoint
-needs one. The endpoint is yours to choose: an AI provider's API, your
+The Assistant is off until you connect a model to it: Claude, through
+Anthropic's own API, or an endpoint that takes a Chat Completions request;
+the name of a model; and a key if the endpoint needs one. The endpoint is yours to choose: an AI provider's API, your
 company's gateway, or a model running on your own computer. The extension has
 no server of its own in between.
 
@@ -220,6 +225,13 @@ no server of its own in between.
   shapes of answer it accepts, today's date, and your org's user profile
   attribute names (such as `department` or `employeeType`), read from Okta's
   user schema.
+
+**What else is sent, and when**, only to that endpoint:
+- when you press **Change this answer**, the answer you are changing, which is
+  the model's own plan, rule, search or build sheet, with your new words;
+- when the extension cannot use an answer (a step it cannot run, an attribute
+  your org does not have), that answer and the extension's reasons, once, so
+  the model can correct it. **What was sent to the model** shows this too.
 
 **What is never sent:** any person, group member, application assignment, log
 entry, or anything else the extension has read from Okta. The model answers
