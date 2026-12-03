@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: November 7, 2026 (version 1.22.0)
+Last updated: December 2, 2026 (version 1.23.1)
 
 ## The short version
 
@@ -20,13 +20,9 @@ profile attribute names. No person, group member or log entry is sent: the
 extension reads Okta itself. See [The Assistant](#the-assistant-when-you-connect-a-model).
 
 What you choose to keep, such as notes, snapshots and access reviews, stays in
-your browser on this computer. So does what it keeps so screens show at once:
-the lists of groups, applications and group rules, where each group is pushed,
-the certificate check, and what the home screen last showed. Lists of people
-and their access, such as an application's users, a group's members, or one
-person's groups and applications, are held only in the browser's memory while
-Chrome runs, never on disk. The developer cannot see any of it, because it never leaves
-your machine.
+this browser profile. The panel verifies the current organization and
+administrator when reading directory and assignment data. The storage section
+below describes which historical records the extension keeps and how to remove them.
 
 ## What the extension reads
 
@@ -124,32 +120,13 @@ so one org's data is never shown in another:
 | Trace audit | for each trace, imported file or message, and past sign-in diagnosed here: when, by whom (your login), which application, and the verdict. Up to 200 lines. Nothing from the sign-in itself | on unless you turn it off under **Trace settings and audit**, where it can be cleared |
 | Trace settings | how long summaries of recent sign-ins are kept, and whether the trace audit is on | you changed them |
 
-**Screens kept so they show at once, per org.** So that the home screen,
-Groups, Applications, Rules, Certificates and where a group is pushed show
-straight away after a reload or in a new session, the extension keeps the last
-answer it read:
+**Directory and assignment reads.** The worker binds directory reads to the originating
+Okta organization, tab, document and administrator. Reopening a directory screen
+requires fresh endpoint access. The extension removes obsolete automatic directory
+and assignment caches on upgrade. Explicitly saved notes, snapshots and reviews
+remain available as historical records in this browser profile.
 
-| What | What it holds |
-| --- | --- |
-| Groups | each group's name, description, type, and member, application and push mapping counts |
-| Applications | each application's name, label, status, sign-on mode and provisioning features, the format it makes a person's username in, and the NameID a SAML application of its own sends. Configuration only, nothing about any person |
-| Group rules | each rule's name, status, condition and the groups it assigns to, when Okta created and last updated it, and how many people it excludes (never who), with the names of the groups it names |
-| Where a group is pushed | for each of the last 200 groups whose push mappings it read: which applications push it, the group each one writes to, by name, each mapping's status, last push and last error, Okta's count of its mappings, and which applications it is assigned to. Kept with them, once per org: the name, status, sign-on mode and features of each application able to push a group |
-| Certificates | each signing application's and SAML identity provider's name and status, the id of the certificate it uses, that certificate's expiry date, and when it was read. Never the certificate or any other part of a key |
-| The home screen | what each card last showed: its count, title and the up to three people, applications or objects it names, such as who is locked out, who was granted an admin role, who made a mass change, or who is assigned a privileged application directly, by name and username. And the tenant's counts and the week of sign-in failures by day |
-
-Only the home screen names people, and only the few its cards show. No member
-list or profile is kept this way. The groups, applications and group rules stay
-as they were read until you press **Sync** beside them, unless Okta's rate limit
-cut that read short, when they are read again at the next visit. The rest is
-read again from Okta in the background once older than fifteen minutes, and
-replaced, except a certificate's expiry date, which changes only when somebody
-rotates it and is read again after a day. **Sync** beside each list, and
-**Refresh** on the home screen, read it from Okta at once. The panel's refresh
-button deletes all of these, and a list is kept only while it is smaller than a
-fixed size.
-
-**Kept as the group rules are read, per org.** Okta keeps no earlier version of
+**Group rule history.** Okta keeps no earlier version of
 a group rule, and its System Log records no edit to one. So that a rule's page
 can show what it said before it changed, each time the rules are read the
 extension compares each one with the copy it last read:
@@ -158,58 +135,34 @@ extension compares each one with the copy it last read:
 | --- | --- |
 | Rule history | for each group rule, the copy last read (its name, status, condition, the groups it assigns to by Okta id, and how many people it excludes, never who), when it was first and last read, and up to 10 earlier versions, with when each change was seen |
 
+New rule history is scoped to the organization and administrator. The panel shows it only for rules the current administrator can read. Legacy organization-only history is withheld. Remove org data can erase the legacy copy.
+
 The panel's refresh button does not delete the rule history, since an earlier
 version cannot be read from Okta again. Removing the extension deletes it.
 
-**Held in memory while Chrome runs, never on disk.** So that the screens that
-list people show at once when they are opened again, the extension holds what
-it last read there in `chrome.storage.session`. That is the browser's memory:
-it is never written to disk, and Chrome clears it when it closes. It holds:
-
-- for an application whose Users tab you opened, each person assigned: their
-  name, username and app username, how they are assigned, its status, what the
-  assignment sets inside the application, and whether their app username
-  matches the application's format. And, when you checked its groups, the
-  people in them who are not assigned it, by name and username, with the group;
-- for a group whose Members tab you opened, each member's name, username,
-  email, department, status and last sign-in;
-- for a person you opened, the groups they are in and the applications they
-  are assigned, with what each assignment sets.
-
-The Assistant's key is held there too, unless you ask for it to be
+**Session storage.** The Assistant's key is held in Chrome session storage, unless you ask for it to be
 remembered on this computer. A key belongs to its address: connecting the
 Assistant to another address forgets it, so it is never sent anywhere but
 where you entered it. The Assistant's earlier answers in this session are held
 in the panel's own memory, not in storage, and go when it closes: the answers
-the model gave, which are plans, never what they found. So is the last sign-in watch check: for each
-application on it, its counts of sign-ins and failures for the window and the
-one before, Okta's most frequent reason, its count of failed authenticator
-prompts, and which thresholds it crossed. No person is named in it, and it is
-read again after ten minutes.
-
-**Sync** on each of those reads it from Okta again, and the panel's refresh
-button lets all of it go. An application with too many people to hold is not held, and
-when room is needed the one opened longest ago goes first.
+the model gave, which are plans, never what they found. Sign-in watch reads
+the System Log under the current administrator's permissions. Its automatic
+summary is held only for the current view. Health reads signing-key rollover
+information on request. Returning to Health starts a new visit.
 
 You can delete any note, snapshot or access review from the panel, and stop
 watching anything you watch. Removing the extension from Chrome deletes
 everything it stored.
 
-**To a file, only when you ask.** An export is written to your downloads folder
-as CSV or JSON. It contains the Okta data on the screen you exported, plus your
-Okta org's address, your Okta username, and the time, so the file can be used
-as audit evidence. Nothing is written without you clicking Export, and the file
-goes only where your browser puts downloads.
+**Exports.** When you choose Export, Chrome downloads the selected CSV or JSON.
+JSON includes the organization, exporter, timestamp and reading gaps. A plain CSV
+starts with the column headers. Selecting the CSV provenance option includes
+those details above the table. Partial directory exports identify gaps before
+download and include INCOMPLETE in the file name.
 
-**In memory, briefly.** Okta API answers are cached inside the extension's
-background worker so the same data is not read twice and your org's Okta rate
-limits are respected. Live activity keeps the events it has shown in memory
-too, and the launcher's card for each of the last 60 people, groups and
-applications you opened is kept for three minutes. For a group a rule feeds,
-how each person's membership arrived (by a rule, or by hand) is kept for an
-hour, under that org's address, so a large group can be checked a few hundred
-people at a time: Okta answers that one membership at a time. This is ordinary memory, never written to disk, and Chrome discards it when
-the panel closes or the worker stops.
+**In memory during a read.** An operation holds its pages while you work.
+Completed HTTP responses do not authorize another directory read. Live activity
+keeps the events it has displayed in panel memory.
 
 ## The Assistant, when you connect a model
 
@@ -309,7 +262,7 @@ are for you to build.
 
 ## Where the extension runs
 
-Only on your Okta Admin Console, and only on these paths:
+Chrome grants required host access across the matching Okta hosts. The extension targets its console scripts to these routes:
 
 ```
 https://*.okta.com/admin/*         https://*.okta.com/report*
@@ -338,25 +291,24 @@ in this browser:
   settings in Okta, read through your Admin Console session. The metadata is
   not kept.
 
-To verify a pasted or imported token's signature, the extension uses the keys
-in the file when it holds them, or, for one of your org's own authorization
-servers, reads that server and its keys through your Admin Console session,
-and only when the server's issuer is exactly the token's.
+A signature that matches a key inside an imported file is labeled as a
+file-key match. To confirm the issuer independently for a token from one of
+your org's own authorization servers, the extension can read the server and
+its keys through your Admin Console session after confirming the exact issuer.
 
 **Past sign-ins** reads one person's System Log events for a window you choose,
 and **Health** reads your org's sign-ins to applications for a window, up to
 3,000 events, through your Admin Console session like any other read, and only
-when you ask. Health's certificate rollover reads nothing new: it uses the
-check the Certificates screen keeps.
+when you ask. Choosing **Check signing keys** in Health reads the current
+application and key inventory for certificate rollover.
 
 **Sign-in watch** reads the System Log for the applications you put on it:
 their sign-ins, refusals, policy decisions and token requests, and failed
 authenticator prompts, for your window and the one before, up to 3,000 events.
 It reads only while the side panel is open, when Needs attention opens or
-refreshes or when you press **Check now**, and at most once every ten minutes.
-Nothing runs while the panel is closed, nothing runs on a timer, and nothing
-sends a notification. When Okta's rate limit is low it shows the last check
-and says so.
+refreshes, when Health opens, or when you press **Check now**. If the log is
+unavailable or a rate limit intervenes, the panel reports the missing evidence.
+Closing the panel stops these checks.
 
 **Investigate** reads, for the person and application you pick: the person,
 their groups and authenticators, the application and its assignment, its
@@ -393,10 +345,12 @@ it happens. It does nothing until you press **Start trace**, and then:
   Okta org's sign-in address, its custom domains, and the addresses of the
   application you chose, each with why) and asks you to allow the extension
   to see requests to exactly those. That is the optional `webRequest`
-  permission and those sites' host access. Both are given back when the trace
-  stops: when you press **Stop trace**, when you close its tab, or after ten
-  minutes, whichever is first. A site you had already allowed for something
-  else is left as it was.
+  permission and those sites' host access. Capture ends when you press **Stop
+  trace**, close its tab or the originating panel, the worker restarts, or ten minutes pass. Only the initiating panel and verified administrator can read the trace. Chrome returns access added for
+  the trace. The extension records which grants need cleanup and retries when
+  Chrome wakes, including after a browser restart. Existing grants are preserved.
+  The cleanup record contains the grant patterns, a random identifier, state
+  and expiry. The starting URL and captured traffic are excluded.
 - **Only one tab is watched**, a new one the trace opens. Nothing in any other
   tab or window is seen. It uses this browser profile's sign-ins.
 - **What is read, by name and nothing else:** the SAML messages and OAuth /
@@ -454,12 +408,13 @@ direction, and nothing else.
 
 | Permission | Why |
 | --- | --- |
-| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, and the screens kept so they show at once, as listed above |
+| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, and the explicit historical records listed above |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
-| optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; given back when it stops. Nothing is asked for at install |
-| optional `webRequest` | asked for only when you start a live trace, to see that trace tab's requests to the sites it lists; given back when the trace stops |
+| optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; returned when it stops, with retry on Chrome wake after any cleanup failure. Nothing is asked for at install |
+| `alarms` | wakes the worker to expire trace capture and retry removal of optional grants |
+| optional `webRequest` | asked for only when you start a live trace, to see that trace tab's requests to the sites it lists; returned if acquired for the trace, with retry on Chrome wake |
 | DevTools page (no permission) | while DevTools is open on a live trace's tab, read the responses of Okta's token endpoints there; nothing otherwise |
 
 ## Children
