@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 2, 2026 (version 1.23.1)
+Last updated: December 4, 2026 (version 1.23.4)
 
 ## The short version
 
@@ -23,6 +23,14 @@ What you choose to keep, such as notes, snapshots and access reviews, stays in
 this browser profile. The panel verifies the current organization and
 administrator when reading directory and assignment data. The storage section
 below describes which historical records the extension keeps and how to remove them.
+
+The Groups, Rules and Applications lists are read from Okta every time they are
+opened, and nothing of them is kept. That is the default. You can choose, in
+Settings, to keep copies of those three lists. A kept copy is then opened
+without reading the list from Okta again, after one request that asks Okta who
+is signed in, and is shown only if Okta names you. It shows what Okta let you
+read when it was read, which may no longer be what you
+are allowed to read. See [Directory caching](#directory-caching-when-you-turn-it-on).
 
 ## What the extension reads
 
@@ -120,11 +128,154 @@ so one org's data is never shown in another:
 | Trace audit | for each trace, imported file or message, and past sign-in diagnosed here: when, by whom (your login), which application, and the verdict. Up to 200 lines. Nothing from the sign-in itself | on unless you turn it off under **Trace settings and audit**, where it can be cleared |
 | Trace settings | how long summaries of recent sign-ins are kept, and whether the trace audit is on | you changed them |
 
+**Where the panel reopens.** For each organization and administrator, the name
+of the navigation section last open (for example `groups`), so a reopened panel
+starts there instead of on the home. Only the section's name: no person, group,
+application or rule, no search and no tab.
+
 **Directory and assignment reads.** The worker binds directory reads to the originating
-Okta organization, tab, document and administrator. Reopening a directory screen
-requires fresh endpoint access. The extension removes obsolete automatic directory
+Okta organization, tab, document and administrator. Unless you turn on directory
+caching, below, reopening a directory screen requires fresh endpoint access, and
+nothing of a directory list is shown before Okta has answered. Assignment reads,
+memberships, and the page of any one person, group, application or rule always
+require fresh endpoint access, in every mode. The extension removes obsolete automatic directory
 and assignment caches on upgrade. Explicitly saved notes, snapshots and reviews
 remain available as historical records in this browser profile.
+
+### Directory caching, when you turn it on
+
+Settings › **Directory caching** offers three modes for the Groups, Rules and
+Applications lists. The choice is yours alone: it is stored for one
+administrator in one organization, and no other administrator and no other
+organization is put into a cache mode by it.
+
+| Mode | What is kept | Where | For how long |
+| --- | --- | --- | --- |
+| **Live access** (the default) | nothing | nowhere | not kept |
+| **Session cache** | the Groups, Rules and Applications lists you have read | this panel's memory only, never on disk | 5 minutes unless you choose 1, 15 or 30; and no longer than the panel and the Okta console page stay open |
+| **Persistent cache** | the same lists | this browser profile on this computer, in the extension's own IndexedDB database (`cc-directory`) | 24 hours unless you choose 1 hour, 8 hours, 3 days or 7 days |
+
+**Turning a cache mode on.** No install, upgrade or other administrator's choice
+turns one on. Choosing a cache mode shows what it keeps and what that risks.
+It is on only after you tick the box that says you understand and press the
+button. The extension records which mode you agreed to and when, and a stored
+mode without that record is treated as Live access. A copy read before you
+last turned the mode on is not shown. Choosing Live access takes effect at
+once and removes your saved lists.
+
+**What a saved list holds.** One record per organization, administrator and
+list, holding only what the list on screen draws:
+
+- a group: its Okta id, type, name, description, dates, and its counts of members, applications and push mappings, and whether it carries admin privileges. No member.
+- an application: its Okta id, name, label, status, sign-on mode, features, dates, its username template and its SAML NameID format. No assigned person or group.
+- a group rule: its Okta id, name, status, type, dates, its condition, the Okta ids of the groups it assigns to, the names Okta gave for the groups it names, and how many people it excludes. Never who.
+
+With them: the organization's address, your Okta user id, when the list was
+read, whether it is the whole list, how many pages were read, and the
+identifiers of the read it came from. Up to 50,000 rows a list. Saved lists
+are not encrypted. Anyone who can read this browser profile's files on this
+computer can read them without signing in to Okta.
+
+Your choice of mode, the two expiry times, whether automatic refresh is on, and
+the record of your confirmation are kept in the extension's local storage, for
+you in that organization.
+
+**A saved list is a historical record, not a check of your access.** It is what
+Okta returned to you when it was read. If your access to a list, or to some of
+its rows, is removed or narrowed afterwards, the earlier rows can still be
+shown to you until the copy expires, you press Sync, or Okta refuses a read of
+that list. Knowing who is signed in does not show what they may still read.
+So:
+
+- A saved list is marked **Saved copy**, with when it was read, whether it is the whole list, where it is kept and until when, and the words "Not checked with Okta now".
+- Opening a saved list does not read the list from Okta again. It sends one request, which asks Okta who is signed in (see below), and the rows are drawn only after Okta has answered. Searching, filtering and paging a saved list on screen send nothing.
+- A saved list feeds only the list on screen. Opening a person, group, application or rule from it reads that object from Okta, and Okta's answer decides what is shown. Membership sources, memberships, assignments, reviews, rule impact, exports and findings are read from Okta and never taken from a saved list.
+- **Sync** reads the whole list from Okta and replaces the copy with exactly what Okta returns: additions, renames, removals, and a narrower list if your access is narrower.
+- Automatic refresh is off unless you turn it on. On, opening a saved list also reads it from Okta behind the screen, no more often than once a minute (Session cache) or once every 15 minutes (Persistent cache).
+
+**Who a saved list is shown to.** Only the administrator who read it, in the
+organization it was read from. Each time a saved list is opened, the panel
+first asks Okta who is signed in, through the Okta console page (one request to
+`/api/v1/users/me`, sent after you opened the list), and draws the list's rows
+only if Okta names the administrator the list belongs to, in the same
+organization and console page the panel is connected to. Until Okta answers,
+the list's heading and its "Saved copy" line are on screen and none of its rows
+are. A Session cache copy is also tied to the Okta console page it was read
+through. When a panel opens, the section it restores is drawn on the panel's
+own first check of who is signed in, which it makes as it opens. When a hidden
+panel is shown again, the list it was showing is drawn on the check of who is
+signed in that the panel sends once it is visible again (one request), and that
+answer is used for that one list once. While the panel was hidden, nothing of
+the list stayed on screen; what you had typed, filtered and scrolled to is
+kept in the panel's memory and comes back with it.
+
+If Okta names another administrator, the saved list is not drawn, the panel
+starts afresh for whoever is signed in now, and they are shown none of it. If
+Okta does not answer, or answers without naming an administrator (for example
+a rate limit, or an ended session), the saved list stays hidden and nothing is
+read in its place until you press Try again or Sync. Another administrator, or
+the same administrator in another organization, has their own mode, which is
+Live access until they choose otherwise.
+
+This matters on a browser profile that more than one administrator signs in
+to: an Okta sign-in in another tab replaces the session behind a console page
+that does not itself change, and the extension cannot see that happen. It finds
+out from Okta's answer when a saved list is next opened, and from its own
+regular check of who is signed in (when the panel starts, when it becomes
+visible, with every read from Okta, and every 45 seconds while it is visible).
+A check that Okta has not answered within 15 seconds counts as not confirmed:
+what is on screen is put away, and comes back only once Okta answers. The panel
+also notices locally, without asking Okta, when it has had no confirmed answer
+for more than 60 seconds (as when its timers were delayed, or the computer
+slept), and then puts what is on screen away and asks Okta once before drawing
+it again. A panel opened while it is hidden draws nothing until it is shown,
+and then asks Okta first.
+Saved lists are also locked, until the next check, as soon as the console tab
+loads another page, the Okta session ends, or a read reports a change of
+administrator, organization or page.
+
+What this does not cover:
+
+- A list already on screen when the session changes stays on screen until the panel's next check of who is signed in, or until you open something else. While the panel is visible and running this is normally within 45 seconds plus Okta's answer, and no more than about 65 seconds when a check goes unanswered or the panel's timers are delayed; when the panel becomes visible again it checks first. Searching, filtering and paging that list in that time send nothing and are not re-checked. This is the same for a list read in Live access.
+- While the computer sleeps, or Chrome or the operating system pauses the panel, nothing runs and nothing is checked. The panel puts the list away and checks with Okta within a few seconds of running again, not at a set time on the clock. A list's expiry is judged the same way: an expired copy on screen leaves within a few seconds of the panel running again.
+- Okta is asked once per opening, not continuously. A change of session after Okta has answered and before the rows are drawn (a few milliseconds) is not seen at that opening.
+- Settings shows how many rows each of your saved lists holds and when it was synced only after asking Okta who is signed in (one request) and Okta naming you; otherwise it says that what is kept is not shown.
+
+Use Live access on a browser profile that more than one administrator signs in
+to if even these intervals matter to you.
+
+**When a saved list is removed or stops being shown.**
+
+- It expires. Expiry ends when a copy may be shown; it does not by itself delete it (see below). An expired copy is not shown, a copy on screen is taken off the screen at its expiry, and nothing is read in its place until you ask.
+- Okta refuses you the list, or your session (HTTP 401 or 403): the copy is removed from the panel and from disk, in every open panel, and is not shown in place of the refusal.
+- You press Sync: the copy is replaced. A Sync that fails for a reason that says nothing about access, such as the network or a rate limit, leaves the earlier copy, still marked as a saved copy, with why the Sync failed.
+- You choose Live access, or change from Persistent cache to Session cache: your copies are removed from disk.
+- You press **Clear directory cache**: every saved directory list in this browser profile is removed, whoever it belongs to. The panel's refresh button removes yours.
+- The administrator, organization or console page changes: copies in the panel's memory are discarded.
+- A record this version cannot read, or one that is damaged, is not shown and is removed.
+- Removing the extension deletes everything.
+
+**Expiry is not deletion.** A Persistent cache record past its expiry stops
+being shown at once, but it is deleted from disk only when one of these
+happens:
+
+- the administrator it belongs to opens that list again in Persistent cache;
+- a side panel starts in Persistent cache, connected to Okta. Then the records of the administrator signed in that are past the expiry they chose, every record of another administrator synced more than 7 days earlier, every unreadable record, and the records of all but the six most recently synced administrators are deleted;
+- one of the removals above (Live access, Clear directory cache, a refusal from Okta, removing the extension).
+
+If none of these happens, for example because no panel is opened again in
+Persistent cache, an expired record stays on disk, not shown, for as long as
+the browser profile keeps it. Removing the extension deletes it.
+
+When Okta permits private caching, the console tab can keep the first page of
+a directory query for groups, rules, applications or users in memory for up to
+one minute. A repeat read verifies the administrator and asks Okta whether that
+exact page is still current and accessible. Closing the side panel can leave
+these pages in the open console tab. They are cleared when that console
+document closes. Sync requests fresh directory data. These pages are never
+written to the extension’s persistent storage. This is separate from directory
+caching, above, and happens in every mode: the administrator is verified and
+Okta is asked before such a page is used.
 
 **Group rule history.** Okta keeps no earlier version of
 a group rule, and its System Log records no edit to one. So that a rule's page
@@ -140,7 +291,13 @@ New rule history is scoped to the organization and administrator. The panel show
 The panel's refresh button does not delete the rule history, since an earlier
 version cannot be read from Okta again. Removing the extension deletes it.
 
-**Session storage.** The Assistant's key is held in Chrome session storage, unless you ask for it to be
+**Session storage.** When you open a group rule from its ID, the extension
+opens Okta's Group Rules page in a new tab and keeps, in Chrome session storage,
+which tab it opened, the organization's address, your Okta user id, the rule's
+id and when it was asked. That new tab uses it once, within one minute, to look
+for the rule's row on the page; it is removed when it is used, when an expired
+one is next looked for, or when that tab closes, and Chrome clears session
+storage when it closes. The Assistant's key is held in Chrome session storage, unless you ask for it to be
 remembered on this computer. A key belongs to its address: connecting the
 Assistant to another address forgets it, so it is never sent anywhere but
 where you entered it. The Assistant's earlier answers in this session are held
@@ -408,7 +565,7 @@ direction, and nothing else.
 
 | Permission | Why |
 | --- | --- |
-| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, and the explicit historical records listed above |
+| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, and the section the panel reopens on. Saved directory lists, when you turn on Persistent cache, are kept in the extension's own IndexedDB database, which needs no permission |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
