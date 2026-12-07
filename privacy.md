@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 6, 2026 (version 1.23.5)
+Last updated: December 7, 2026 (version 1.23.6)
 
 ## The short version
 
@@ -77,7 +77,21 @@ When you open a person, a group or an application in the Admin Console, the
 extension reads a short summary of it for the launcher's card, in the
 background, at the lowest priority: a few requests, plus what it already keeps.
 **Have the card ready before it is opened**, in Settings, turns this off, and the
-card is then read only when you open the launcher. What you type in the
+card is then read only when you open the launcher.
+
+From version 1.23.6, a card that has been read is kept in the memory of that
+Okta page for up to five minutes after it was read, in every mode, so opening
+the launcher again, or coming back to the page from another window, does not
+read it again. It is taken off the page while the page is hidden. It is never
+written to any storage. It is shown again only after Okta has answered a
+request made at that moment, confirming that the same administrator is signed
+in to the same organization in the same console page; if Okta does not answer
+within 15 seconds, or names someone else, the card is dropped and read again.
+It also goes when you press the circle beside it (which reads it from Okta
+again), when Okta refuses you the group, user or application, when saved
+copies are cleared, and when you leave the page. It shows when it was read.
+It is what was read, shown again: not a new read, and not evidence of what
+Okta would say now. What you type in the
 launcher's search is sent only to your own Okta org, as a search.
 What you type into Workflows › **Build a flow** is not sent anywhere, not
 even to Okta: it is read in the panel and forgotten when you leave the screen.
@@ -445,6 +459,13 @@ Okta who is signed in, sent after you opened the sheet, and the first time in
 a console page the group, user or application itself is read. The saved rows
 are shown only if Okta names you and still lets you read that resource. The
 sheet is labelled **Saved copy** with when it was read.
+
+From version 1.23.6, a group's Members sheet shown from a saved copy then asks
+Okta how each membership arrived (by rule or by hand), as a sheet read live
+does: the group rule list once, then one request per membership, a batch at a
+time, for as long as the sheet is open. Those answers are shown beside the
+saved rows and are never kept: the saved copy holds none, and they are asked
+again the next time it is shown.
 
 **While it is on screen.** Okta is asked who is signed in about every 45
 seconds (one request each time, and nothing else). The sheet is put away, and
