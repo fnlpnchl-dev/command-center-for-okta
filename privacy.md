@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 7, 2026 (version 1.23.8)
+Last updated: December 7, 2026 (version 1.24.0)
 
 ## The short version
 
@@ -106,6 +106,18 @@ Log every 20 seconds while the panel is on screen, for changes to the members
 of what you watch, and the home checks each watched one in full every 5
 minutes. Nothing is read for the watchlist while the panel is hidden, or when
 nothing is watched.
+
+From version 1.24.0, Stale access › **Groups** reads your org's groups, with
+Okta's counts of their members, applications and push mappings, and the group
+rules, into the memory of the side panel for that visit. When you ask it to
+check for groups with the same members, it reads the members of the groups
+that share a member count with another, and keeps of each group only how many
+there are and a one-way fingerprint (SHA-256) of their Okta ids, not the
+members. When you ask whether a group can be retired, it reads that group's
+admin roles and, once for the visit, your org's policies and their rules, to
+see which groups they name. Nothing from this tab is written to the browser's
+storage. Group names and Okta ids, and the names of the rules that fill or
+read them, are written to a file only when you export.
 
 ## What the extension stores
 
