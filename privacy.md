@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 7, 2026 (version 1.23.6)
+Last updated: December 7, 2026 (version 1.23.8)
 
 ## The short version
 
@@ -466,6 +466,12 @@ does: the group rule list once, then one request per membership, a batch at a
 time, for as long as the sheet is open. Those answers are shown beside the
 saved rows and are never kept: the saved copy holds none, and they are asked
 again the next time it is shown.
+
+From version 1.23.8, a saved Rules sheet in Persistent cache, which keeps each
+rule's name and state but not its condition, reads one rule from Okta when you
+open that rule's card: the rule itself, by its ID. It is shown in the card and
+is not kept. A saved copy written by an earlier version of the extension is
+not shown after an update: it is removed, and the sheet is read from Okta.
 
 **While it is on screen.** Okta is asked who is signed in about every 45
 seconds (one request each time, and nothing else). The sheet is put away, and
