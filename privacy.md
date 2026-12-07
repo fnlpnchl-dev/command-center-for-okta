@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 4, 2026 (version 1.23.4)
+Last updated: December 6, 2026 (version 1.23.5)
 
 ## The short version
 
@@ -31,6 +31,23 @@ without reading the list from Okta again, after one request that asks Okta who
 is signed in, and is shown only if Okta names you. It shows what Okta let you
 read when it was read, which may no longer be what you
 are allowed to read. See [Directory caching](#directory-caching-when-you-turn-it-on).
+
+The sheets the extension draws on Okta's own group, user and application pages
+work the same way, by a separate choice: read from Okta every time by default,
+and kept only if you turn on a cache mode for them in Settings. See
+[Console overlay saved copies](#console-overlay-saved-copies-when-you-turn-them-on).
+
+A saved copy is a record of an earlier read, not a check of your access now.
+Sync reads from Okta. If Okta refuses you a group, user or application, its
+saved copies are retired, and deleted when the browser allows. The one case in
+which that cannot be guaranteed, a browser profile whose storage refuses every
+write at once, is described under "What that does not cover".
+
+When Chrome hides the side panel, for example when you switch to another
+window, some screens that had finished loading are kept in the panel's memory
+for up to five minutes, in every mode, and put back only after Okta has
+confirmed again who is signed in. Nothing is stored for that. See "When the
+side panel is hidden".
 
 ## What the extension reads
 
@@ -151,7 +168,7 @@ organization is put into a cache mode by it.
 
 | Mode | What is kept | Where | For how long |
 | --- | --- | --- | --- |
-| **Live access** (the default) | nothing | nowhere | not kept |
+| **Live access** (the default) | no saved copy | nowhere | not kept. (A list on screen can be held in the panel's memory for up to five minutes while the panel is hidden, in any mode: see "When the side panel is hidden".) |
 | **Session cache** | the Groups, Rules and Applications lists you have read | this panel's memory only, never on disk | 5 minutes unless you choose 1, 15 or 30; and no longer than the panel and the Okta console page stay open |
 | **Persistent cache** | the same lists | this browser profile on this computer, in the extension's own IndexedDB database (`cc-directory`) | 24 hours unless you choose 1 hour, 8 hours, 3 days or 7 days |
 
@@ -207,7 +224,9 @@ panel is shown again, the list it was showing is drawn on the check of who is
 signed in that the panel sends once it is visible again (one request), and that
 answer is used for that one list once. While the panel was hidden, nothing of
 the list stayed on screen; what you had typed, filtered and scrolled to is
-kept in the panel's memory and comes back with it.
+kept in the panel's memory and comes back with it. (A list read live, and some
+detail sections, can themselves be kept in memory for up to five minutes while
+the panel is hidden, in any mode: see "When the side panel is hidden".)
 
 If Okta names another administrator, the saved list is not drawn, the panel
 starts afresh for whoever is signed in now, and they are shown none of it. If
@@ -319,7 +338,254 @@ download and include INCOMPLETE in the file name.
 
 **In memory during a read.** An operation holds its pages while you work.
 Completed HTTP responses do not authorize another directory read. Live activity
-keeps the events it has displayed in panel memory.
+keeps the events it has displayed in panel memory. When the launcher's card for
+a group has read your organization's whole rule list, the extension's
+background worker holds that list for the group's Members sheet opened from the
+same card, so the sheet does not read it again: it is used once, only within
+one minute, only for the same organization, administrator, console page and
+tab, and never for a Sync or the Rules sheet. It is never written to storage,
+and it goes when it is used, when newer lists replace it (at most four are
+held), or when the worker stops.
+
+**When the side panel is hidden.** Chrome hides the side panel when its
+window is covered or minimised, for example when you switch to another
+application, not only when you close it. Whatever was on screen leaves the
+panel's page at once. For most screens that is all: nothing of them is kept,
+and they are read from Okta again when you come back.
+
+For a few screens that had finished loading, the screen itself is instead kept
+in the panel's own memory, off the page, for at most **five minutes**, so that
+coming back does not read all of it again:
+- a directory list read from Okta (Users, Groups, Applications, Rules);
+- a group's Overview, Members, Rules and Applications;
+- a person's Overview and Groups;
+- an application's Overview, Groups and Users.
+
+This is not a saved copy and does not depend on a cache mode: it happens in
+Live access too. It is never written to disk or to any browser storage, and it
+goes when the panel is closed or reloaded. It is put back only after Okta has
+answered one request, sent once the panel was visible again, asking who is
+signed in, and has named the same administrator in the same organization,
+console tab and console page. What is put back is what was on screen when you
+left, not a new read. If your access changed meanwhile, that is found at the
+next read of it (a tab press, Sync, a search), as it would be had the panel
+stayed in view.
+
+The five minutes count from each time the panel is hidden, not from when the
+screen was read. A screen that is put back and later hidden again can be kept
+for up to five minutes again, each time only after a new confirmation of who
+is signed in. So what you see can be older than five minutes in all, as it can
+on a panel that was never hidden. A return that is cut short by the panel
+being hidden again does not start the five minutes afresh. A kept screen is a
+record of what Okta returned when it was read. It is not a check of your
+access now, and the extension does not treat it as one: the results of checks
+of current access are never kept this way (see the list below) and are read
+from Okta. Press **Sync** to read the screen from Okta.
+
+With two-way sync on (Settings; off by default), opening an item in the panel
+can move the Okta console tab to that item's page. The console page then
+loads again, a kept screen is discarded, and the side panel may itself reload
+and read from Okta again, as in version 1.23.4.
+
+Never kept this way, and read again every time you come back:
+- the home, and a rule's page;
+- a person's access path, history, security (authenticators and admin roles),
+  policies and timeline;
+- a group's history, group push, policies and admin roles;
+- an application's provisioning, sign-on policy and events;
+- any Raw tab;
+- any screen that was still loading or syncing, or that shows the result of a
+  check (a membership confirmation, a lost-access or missing-assignment check);
+- a directory list shown from a saved copy: it is drawn from its copy again,
+  under that copy's own rules.
+
+On an Overview, the parts that come from the System Log or from current access
+(recent sign-ins, membership history, access counts, password age) are emptied
+when the panel is hidden and say so; **Read this tab again** reads them.
+
+The kept screen is discarded, and the screen is read again as before, when:
+- five minutes have passed;
+- Okta names another administrator, organization, console tab or console
+  page, does not answer within 15 seconds, or says the session ended;
+- the console page reloads or its tab closes, or the panel moves to another
+  screen (including by following the console);
+- a saved copy on it expires, is cleared, is refused by Okta, or loses its
+  consent. A saved copy keeps its own time: being kept this way never extends
+  it, and it is looked up again before the screen is put back;
+- either cache choice is changed.
+
+**Lifecycle log.** To help find out why the panel refreshed, the panel keeps a
+short record, in its own memory only, of when it was hidden and shown and what
+it did: event names, times in milliseconds, and counts of requests. It holds
+no Okta data, address, name, login or ID. It is not stored and not sent
+anywhere. Settings › **Copy lifecycle log** puts it on your clipboard, and
+only then.
+
+### Console overlay saved copies, when you turn them on
+
+Settings › **Console overlay saved copies** is a separate choice from Directory
+caching, for the sheets the extension opens on Okta's own group, user and
+application pages. Neither choice turns the other on. It is yours, in one
+organization: another administrator, or you in another organization, starts
+in Live access.
+
+| Mode | What is kept | Where | For how long |
+|---|---|---|---|
+| **Live access** (default) | nothing | — | — |
+| **Session cache** | a sheet Okta answered in full: group members, group applications, group push mappings, group rules, user groups, application assignments, application groups | Chrome's session storage, which only the extension's own pages and background worker can read, never Okta's page; never on disk | 5 minutes, and never past closing the browser |
+| **Persistent cache** | group applications, group push mappings, application groups and group rules (each rule's expression left out); the people sheets as in Session cache | the extension's own IndexedDB database (`cc-overlay`) in this browser profile | 8 hours unless you choose 1, 4 or 24 |
+
+**Never kept, in any mode:** roles, factors, the System Log, provisioning,
+access reviews, seats, current access conclusions, rule impact, findings,
+exports, how each membership arrived (by rule or by hand), and any sheet Okta
+did not answer in full.
+
+**Showing a saved sheet.** It is not read from Okta again. One request asks
+Okta who is signed in, sent after you opened the sheet, and the first time in
+a console page the group, user or application itself is read. The saved rows
+are shown only if Okta names you and still lets you read that resource. The
+sheet is labelled **Saved copy** with when it was read.
+
+**While it is on screen.** Okta is asked who is signed in about every 45
+seconds (one request each time, and nothing else). The sheet is put away, and
+its rows leave the page at once, when:
+- Okta names someone else;
+- Okta does not answer within 15 seconds;
+- the extension cannot confirm the same organization, administrator and
+  console page after Chrome has stopped and restarted its background worker;
+- its last confirmation is more than about a minute old, which a check every
+  few seconds notices after the computer wakes.
+
+A group sheet closes when its tab is hidden, and nothing is checked while it
+is hidden. While the browser or the computer is suspended, no code runs at
+all, so no exact limit on how long a sheet can stay on screen is promised.
+
+**When Okta refuses.** If Okta refuses a read of a section (HTTP 401 or 403),
+or no longer has the group, user or application itself (404), every saved copy
+of that group, user or application for you in that organization is retired.
+This includes the side panel's copies. The rows on screen go at once, and so
+do the launcher's counts for it. Other Okta tabs of the same organization are
+told, and put away a copy they show; if the browser cannot pass that on, they
+put it away at their own next check, within about a minute. A rate limit
+(429), a network failure, or a section Okta does not support (404 on the
+section only) is not a refusal: the copy stays, and the sheet says what
+happened.
+
+**Retired, then deleted.** These are two steps. Retiring writes a record in
+the extension's own database that makes every earlier copy of that resource
+ineligible at once, whatever bytes remain; deleting then removes the bytes.
+Clearing, choosing Live access and changing your choice work the same way,
+for all of your copies in that organization.
+
+If Chrome's storage refuses the record or the deletion, the copies are **held
+back** instead: none of them is shown, and no new copy of that group, user or
+application is saved, until the retirement is recorded. The hold is written
+in two places:
+- Chrome session storage, which only the extension's own pages and worker can
+  read;
+- the extension's storage in this browser profile (`chrome.storage.local`,
+  where your settings are), so that it outlasts the background worker
+  stopping, the browser restarting, and the extension being reloaded or
+  updated, all of which empty session storage.
+
+The hold holds the organization's address, your Okta user id, the id of that
+group, user or application (none when it is for Clear or a change of choice),
+and the time. It never holds a row, a name or anything else read from Okta.
+While either record cannot be read, nothing saved is shown. The retirement is
+tried again within seconds, whenever a saved copy of it is next looked up, and
+whenever the background worker starts, including the first start after a
+browser restart. The hold is cleared only once the retirement has been
+recorded, or when the extension is removed.
+
+**What that does not cover.** If Chrome refuses the database record and both
+hold records at the same moment (a profile whose storage cannot be written at
+all, such as a full or failing disk), only the page or worker that saw the
+refusal holds the copies back, for as long as it keeps running. It keeps
+trying, and writes the hold as soon as either place accepts it. If it stops
+before then, a saved copy that could not be deleted can be shown again until one
+of these happens:
+- it expires;
+- Okta refuses it again (the first time a saved sheet of a resource is shown
+  in a console page, the resource itself is read from Okta);
+- you press **Clear overlay saved copies**.
+
+The hold kept in the browser profile sits with the extension's settings: it
+can be read, like them, by anyone who can read this browser profile on this
+computer, and by the extension's own scripts on Okta's pages, never by Okta's
+page itself.
+
+**A read in progress never brings a copy back.** A read that began before you
+pressed **Clear overlay saved copies**, changed or withdrew your choice, or
+before a refusal, keeps nothing when it finishes.
+
+**What a saved sheet can show.** What Okta let you read when it was read. If
+your access is narrowed afterwards, the earlier rows can be shown until one of
+these happens:
+- the copy stops being shown (below);
+- you press Sync;
+- Okta refuses a read of that resource;
+- the checks above put it away.
+
+A Persistent cache copy can be read by anyone who can read this browser
+profile on this computer, without signing in to Okta.
+
+**When a copy stops being shown, and when it is deleted.** These are not the
+same moment.
+- A copy is no longer shown once it is older than its mode's limit: 5 minutes
+  in Session cache, or the hours you chose in Persistent cache (at most 24).
+- It is physically deleted when any of these happens:
+  - something tries to show it after that limit;
+  - the extension's background worker next starts. Copies past the longest
+    limit (24 hours) are deleted then, and session copies past 5 minutes;
+  - a newer copy needs the space;
+  - you choose Live access, or **Clear overlay saved copies**;
+  - Okta refuses the resource.
+
+  In those last two cases a copy stops being shown at once in any event. If
+  the browser refuses the deletion, the copy is held back, not shown, until
+  the deletion is completed (see "Retired, then deleted").
+- Session copies also go when the browser closes.
+- Removing the extension deletes everything.
+- No fixed clock time for deletion is promised.
+
+**How much is kept.** Sizes are counted in bytes, so names in any alphabet
+count at their real size.
+- One copy: 2 MiB in Session cache; 50,000 rows or 16 MiB in Persistent cache.
+- All Session cache copies: 8 MiB.
+- On disk: 64 MiB for one administrator in one organization, 256 MiB in all,
+  and copies for at most 8 administrators.
+
+Past a bound, the oldest copies are deleted first. A copy over its own bound
+is not kept, and the sheet says so.
+
+**Withdrawing consent.** Choosing Live access takes effect at once: nothing
+is read from storage in Live access, and your copies are retired and deleted.
+If the browser refuses that, the panel says the copies could not be removed
+yet instead of saying they were; they are held back, as described under
+"Retired, then deleted", and deleted when storage allows. A copy written by a
+read that was still running is refused and deleted. Choosing Session cache
+instead of Persistent cache retires and deletes your copies, from disk too,
+on the same rule. **Clear overlay saved copies** says so when a removal is
+refused.
+
+**The side panel's detail sections, under the same choice.** When you choose
+Session cache or Persistent cache, the consent text also names five sections
+of the side panel's detail screens: a group's Members, Rules and Applications,
+a user's Groups and an application's Users. If you confirm, a section Okta
+answered in full is kept in Chrome's session storage for **5 minutes** and
+never written to disk, in either mode. If you turned a cache mode on before
+this version, these sections stay live until you choose the mode again with
+the new text; Settings says so.
+
+- Kept: the rows the section shows (for people: id, status, last sign-in, name, login, email and department; for rules: the name, status, expression and the groups they name). Never kept: a group's push history (System Log), any overview, any header, the rule screen, any finding such as missing assignments or lost access, and any section Okta did not answer in full.
+- Shown: only after Okta has answered a read of the group, user or application itself, sent after you pressed the section, or after a new request asking who is signed in. The section is labelled **Saved copy** with when it was read. Checks of current access are turned off on a saved copy until you press Sync.
+- Removed: when Okta refuses that group, user or application; when you choose Live access; when the panel's refresh button is pressed; after 5 minutes; and when the browser closes. A removal the browser refuses is held back on the same rule as a sheet's ("Retired, then deleted"). While a saved section stays on screen, who is signed in is asked again about every 45 seconds, and it is put away on the same rule as a saved sheet.
+- A copy kept by the side panel is never shown by the console overlay, nor the other way round.
+
+**Console appearance.** Settings › Console appearance keeps one display
+preference (Precision Light, Midnight Dark or System; Comfortable or Compact
+tables) for the surfaces the extension draws on Okta's console. It is not
+Okta data.
 
 ## The Assistant, when you connect a model
 
@@ -565,7 +831,7 @@ direction, and nothing else.
 
 | Permission | Why |
 | --- | --- |
-| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, and the section the panel reopens on. Saved directory lists, when you turn on Persistent cache, are kept in the extension's own IndexedDB database, which needs no permission |
+| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
