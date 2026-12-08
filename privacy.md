@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 7, 2026 (version 1.24.2)
+Last updated: December 8, 2026 (version 1.25.0)
 
 ## The short version
 
@@ -209,6 +209,7 @@ so one org's data is never shown in another:
 | Stale access settings | the profile attribute that holds an end date, and up to 50 pairs of applications or groups you said nobody should hold together, by name and Okta id | you named them |
 | Verified removals | for each of up to 50 reviews: the people a Remove decision named, by name and Okta id, whether Okta still assigned them their applications (by id), and when that was checked | you pressed Verify |
 | Saved comparisons | up to 30 comparisons: which people, groups, applications, rules, policies or roles were compared, by Okta id and name, and what each held when you saved it, by Okta id only: its groups, applications, members or permissions | you saved a comparison, to see later what has changed |
+| Recent comparisons | for you as the signed-in administrator, the last 8 comparisons drawn: which people, groups, applications, rules, policies or roles were compared, by Okta id and name (each name cut to 60 characters), and when. Never what any of them held | you drew a comparison, so the Compare screen can offer it again with one press. **Clear recent**, beside them, removes them all, and the × beside each removes that one |
 | Access reviews | the people and access under review, your decisions, and your comments | you started a review |
 | Privileged applications | which applications you marked as privileged | you marked them |
 | Since you last looked | the counts on the home screen the last time you saw it, so it can show what changed | you opened the home screen |
