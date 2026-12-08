@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 7, 2026 (version 1.24.0)
+Last updated: December 7, 2026 (version 1.24.2)
 
 ## The short version
 
@@ -23,6 +23,54 @@ What you choose to keep, such as notes, snapshots and access reviews, stays in
 this browser profile. The panel verifies the current organization and
 administrator when reading directory and assignment data. The storage section
 below describes which historical records the extension keeps and how to remove them.
+
+**From version 1.24.1, the checks around each read use an answer up to 30
+seconds old.** The extension asks Okta who is signed in with one request to
+`/api/v1/users/me` through the Okta console page. It still asks when a visit
+or an operation begins, and before a saved list, a saved card, or a screen
+kept while the panel was hidden is shown. Versions 1.23.1 to 1.24.0 also asked
+before and after every single read. Okta allows that address 40 requests in
+its window, and in a live organization longer screens spent them and could not
+finish. From 1.24.1, while a screen is reading, the most recent answer is used
+for up to 30 seconds instead. It is held in the extension's memory only, and
+is dropped at once when Okta answers any read as not signed in. A console page
+that loads again, or a different organization in the tab, is noticed without
+it. Three things follow, wherever this policy says something happens only
+after Okta has confirmed who is signed in:
+
+- If the Okta session in a console page changes to another administrator
+  without the page loading again while a screen is in the middle of reading,
+  what is read in the following 30 seconds at most is treated as the earlier
+  administrator's, until the next check.
+- A saved section inside a person's, group's or application's page opens
+  together with a live read of that object, and is shown on the answer used
+  for that read, which can be up to 30 seconds old.
+- When Okta's limit on that address is nearly spent, or Okta answers the
+  request itself with "too many requests", the other checks also use an answer
+  up to 30 seconds old instead of stopping the screen. With no such answer,
+  the request is sent.
+
+**From version 1.24.2, what the side panel has just read is kept in memory for a
+short time.** When the side panel reads a person, a group, an application or
+what belongs to one, the answer is kept in the extension's memory, for the
+administrator and organization it was read for, so that opening the same thing
+again shortly afterwards is drawn at once and sends Okta nothing for it. How
+long depends on what it is: from 15 seconds (the System Log) and 30 to 60
+seconds (a person and their groups, factors and roles) to 5 minutes (a group,
+and the list of group rules used to say which groups a rule fills) and 10
+minutes (an application); the profile schema is kept for an hour. Version
+1.23.0 did the same; versions 1.23.1 to 1.24.1 read everything on every visit.
+Nothing of this is written to the browser's storage. It is gone when the
+extension's background worker stops, which Chrome does after about half a
+minute without activity, and when the browser closes; a sign-out that Okta
+reports empties it at once. Refresh, and any control that says again, retry,
+sync or refresh, empties it and reads from Okta, and so does bringing the
+side panel back into view after it was hidden. Inside that time, while the
+panel stays in view, it shows what Okta said then, not what it would say now:
+a change made in Okta a moment ago, or access removed from you since, shows
+after the kept answer has lapsed or on Refresh. The Groups, Rules and Applications list screens are not
+part of this, and are as the next paragraph says.
+
 
 The Groups, Rules and Applications lists are read from Okta every time they are
 opened, and nothing of them is kept. That is the default. You can choose, in
