@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 8, 2026 (version 1.25.0)
+Last updated: December 9, 2026 (version 1.28.0)
 
 ## The short version
 
@@ -71,6 +71,51 @@ a change made in Okta a moment ago, or access removed from you since, shows
 after the kept answer has lapsed or on Refresh. The Groups, Rules and Applications list screens are not
 part of this, and are as the next paragraph says.
 
+**From version 1.28.0, what a screen worked out is kept for a return to it.**
+When you press a button that reads Okta and shows a result (a check, a
+comparison, a simulation, a scan, a report, a search), or open a tab that
+reads, the result is kept in the side panel's own memory so that it is still
+there when you switch to another tab of the same page and back, or open
+something from it and press Back. Before 1.28.0 it was thrown away and read
+again each time. This is a second keeping, apart from the one above: it is in
+the panel, not the background worker, so it does not go when the worker
+stops. What it holds is what Okta returned for that result: the people,
+groups, applications, rules, policies, certificates, zones or log events on
+it, with their names and, where the result shows them, profile values.
+- It is never written to the browser's storage or to disk, and never sent
+  anywhere. It goes when the side panel is closed or reloaded.
+- It is given back only to the same administrator in the same organization,
+  after the panel has confirmed again who is signed in.
+- It is kept for half an hour from when it was read, and no longer.
+- A result is given back only on a return to the visit that made it: Back to
+  the screen, or a tab pressed inside it. A screen opened afresh, from the
+  rail, a link or a list, reads Okta afresh. Two screens are the exception,
+  because their results take minutes and start only when you press a button:
+  Stale access and Compare show their last result for the half hour however
+  you come to them.
+- A result shown this way says so, with the time it was read ("Shown as read
+  from Okta at 2:41 PM. It was not read again on your return.") and a **Read
+  again** button. It is what Okta said then, not what it would say now.
+- Read again gives up that one result and reads it from Okta. Refresh, Sync,
+  and any other control that says again or retry, give up every kept result,
+  as does a refusal from Okta, **Clear** in Settings, and a change of cache
+  setting.
+- Very large results are not kept: an Assistant report of more than 2,000
+  rows, a rule check of more than 2,000 people, or an API explorer response
+  over about 1 MB. The screen says so on a return, and Read again reads it.
+
+**What you typed is kept too, for the same half hour.** A group rule or a
+policy you were drafting, a change to a note you had not saved, a question
+typed to the Assistant and not sent, a path typed in the API explorer, an
+address typed on Network zones, and the search, filter and page you had
+chosen in a list, are kept in the panel's memory so that leaving the screen
+does not lose them. A draft holds what you typed and chose, including the
+names of the groups you chose. It is never stored and never sent; it is for
+the same administrator and organization only; and unlike a result it is not
+given up when Okta is read again, since it is your work, not Okta's answer.
+It is given up after half an hour, when the panel closes, on **Clear** in
+Settings, and when you discard it.
+
 
 The Groups, Rules and Applications lists are read from Okta every time they are
 opened, and nothing of them is kept. That is the default. You can choose, in
@@ -92,8 +137,9 @@ which that cannot be guaranteed, a browser profile whose storage refuses every
 write at once, is described under "What that does not cover".
 
 When Chrome hides the side panel, for example when you switch to another
-window, some screens that had finished loading are kept in the panel's memory
-for up to five minutes, in every mode, and put back only after Okta has
+window, a screen that had finished loading is kept in the panel's memory
+for up to half an hour (five minutes, and only some screens, before version
+1.28.0), in every mode, and put back only after Okta has
 confirmed again who is signed in. Nothing is stored for that. See "When the
 side panel is hidden".
 
@@ -243,7 +289,7 @@ organization is put into a cache mode by it.
 
 | Mode | What is kept | Where | For how long |
 | --- | --- | --- | --- |
-| **Live access** (the default) | no saved copy | nowhere | not kept. (A list on screen can be held in the panel's memory for up to five minutes while the panel is hidden, in any mode: see "When the side panel is hidden".) |
+| **Live access** (the default) | no saved copy | nowhere | not kept. (A screen can be held in the panel's memory for up to half an hour while the panel is hidden, in any mode: see "When the side panel is hidden".) |
 | **Session cache** | the Groups, Rules and Applications lists you have read | this panel's memory only, never on disk | 5 minutes unless you choose 1, 15 or 30; and no longer than the panel and the Okta console page stay open |
 | **Persistent cache** | the same lists | this browser profile on this computer, in the extension's own IndexedDB database (`cc-directory`) | 24 hours unless you choose 1 hour, 8 hours, 3 days or 7 days |
 
@@ -299,8 +345,8 @@ panel is shown again, the list it was showing is drawn on the check of who is
 signed in that the panel sends once it is visible again (one request), and that
 answer is used for that one list once. While the panel was hidden, nothing of
 the list stayed on screen; what you had typed, filtered and scrolled to is
-kept in the panel's memory and comes back with it. (A list read live, and some
-detail sections, can themselves be kept in memory for up to five minutes while
+kept in the panel's memory and comes back with it. (A screen read live
+can itself be kept in memory for up to half an hour while
 the panel is hidden, in any mode: see "When the side panel is hidden".)
 
 If Okta names another administrator, the saved list is not drawn, the panel
@@ -396,7 +442,13 @@ remembered on this computer. A key belongs to its address: connecting the
 Assistant to another address forgets it, so it is never sent anywhere but
 where you entered it. The Assistant's earlier answers in this session are held
 in the panel's own memory, not in storage, and go when it closes: the answers
-the model gave, which are plans, never what they found. Sign-in watch reads
+the model gave, which are plans, never what they found. From version 1.28.0
+the one answer on screen is kept for a return to it, as every screen's result
+is (see "what a screen worked out is kept for a return to it"): for up to
+half an hour, in memory only, with the rows its plan read from Okta, so that
+Back shows it without asking the model or Okta again. Those rows are never
+sent to the model. **Forget**, connecting another model, and **Ask again**
+give it up. Sign-in watch reads
 the System Log under the current administrator's permissions. Its automatic
 summary is held only for the current view. Health reads signing-key rollover
 information on request. Returning to Health starts a new visit.
@@ -425,16 +477,16 @@ held), or when the worker stops.
 **When the side panel is hidden.** Chrome hides the side panel when its
 window is covered or minimised, for example when you switch to another
 application, not only when you close it. Whatever was on screen leaves the
-panel's page at once. For most screens that is all: nothing of them is kept,
-and they are read from Okta again when you come back.
+panel's page at once.
 
-For a few screens that had finished loading, the screen itself is instead kept
-in the panel's own memory, off the page, for at most **five minutes**, so that
-coming back does not read all of it again:
-- a directory list read from Okta (Users, Groups, Applications, Rules);
-- a group's Overview, Members, Rules and Applications;
-- a person's Overview and Groups;
-- an application's Overview, Groups and Users.
+Up to version 1.27.0 most screens were then read from Okta again when you
+came back, and only a few (the directory lists and some sections of a
+person's, group's and application's page) were kept, for five minutes. **From
+version 1.28.0 every screen that had finished loading is kept**, in the
+panel's own memory and off the page, for at most **half an hour**, and put
+back as it was when you come back, so that looking at another window does not
+redraw it or read it again. The one exception is the home, which is drawn
+afresh.
 
 This is not a saved copy and does not depend on a cache mode: it happens in
 Live access too. It is never written to disk or to any browser storage, and it
@@ -442,44 +494,42 @@ goes when the panel is closed or reloaded. It is put back only after Okta has
 answered one request, sent once the panel was visible again, asking who is
 signed in, and has named the same administrator in the same organization,
 console tab and console page. What is put back is what was on screen when you
-left, not a new read. If your access changed meanwhile, that is found at the
-next read of it (a tab press, Sync, a search), as it would be had the panel
-stayed in view.
+left, not a new read. That includes a rule's page, the parts that come from
+the System Log or from access as it was when read (recent sign-ins, membership
+history, access counts, password age), and the result of a check you ran. If
+your access, or anything in Okta, changed meanwhile, that shows at the next
+read of it: **Refresh**, **Sync**, **Read again**, or opening the screen
+again.
 
-The five minutes count from each time the panel is hidden, not from when the
+When you come back after five minutes or more, the screen says so at its top:
+"Shown as it was when the panel was last in view, at (time). Nothing was read
+again while it was out of view.", with **Read again**, which reads the screen
+from Okta.
+
+The half hour counts from each time the panel is hidden, not from when the
 screen was read. A screen that is put back and later hidden again can be kept
-for up to five minutes again, each time only after a new confirmation of who
-is signed in. So what you see can be older than five minutes in all, as it can
-on a panel that was never hidden. A return that is cut short by the panel
-being hidden again does not start the five minutes afresh. A kept screen is a
-record of what Okta returned when it was read. It is not a check of your
-access now, and the extension does not treat it as one: the results of checks
-of current access are never kept this way (see the list below) and are read
-from Okta. Press **Sync** to read the screen from Okta.
+for up to half an hour again, each time only after a new confirmation of who
+is signed in. So what you see can be older than half an hour in all, as it can
+on a panel that was never hidden. A kept screen is a record of what Okta
+returned when it was read. It is not a check of your access now, and the
+extension does not treat it as one.
 
 With two-way sync on (Settings; off by default), opening an item in the panel
 can move the Okta console tab to that item's page. The console page then
 loads again, a kept screen is discarded, and the side panel may itself reload
 and read from Okta again, as in version 1.23.4.
 
-Never kept this way, and read again every time you come back:
-- the home, and a rule's page;
-- a person's access path, history, security (authenticators and admin roles),
-  policies and timeline;
-- a group's history, group push, policies and admin roles;
-- an application's provisioning, sign-on policy and events;
-- any Raw tab;
-- any screen that was still loading or syncing, or that shows the result of a
-  check (a membership confirmation, a lost-access or missing-assignment check);
+Not kept this way:
+- the home, which is drawn afresh;
+- any screen that was still loading, reading or syncing when the panel was
+  hidden: it is drawn afresh, and what you had typed and chosen on it, and
+  any result kept for a return (see "what a screen worked out is kept for a
+  return to it", above), come back with it;
 - a directory list shown from a saved copy: it is drawn from its copy again,
   under that copy's own rules.
 
-On an Overview, the parts that come from the System Log or from current access
-(recent sign-ins, membership history, access counts, password age) are emptied
-when the panel is hidden and say so; **Read this tab again** reads them.
-
-The kept screen is discarded, and the screen is read again as before, when:
-- five minutes have passed;
+The kept screen is discarded, and the screen is drawn afresh, when:
+- half an hour has passed;
 - Okta names another administrator, organization, console tab or console
   page, does not answer within 15 seconds, or says the session ended;
 - the console page reloads or its tab closes, or the panel moves to another
@@ -488,6 +538,11 @@ The kept screen is discarded, and the screen is read again as before, when:
   consent. A saved copy keeps its own time: being kept this way never extends
   it, and it is looked up again before the screen is put back;
 - either cache choice is changed.
+
+What you typed and chose on a screen (a search, a filter, the page of a list,
+an open card, the place scrolled to) is kept in the panel's memory in the
+same way, for half an hour at most, and comes back on Back and on a return
+from another window. It holds no row or value read from Okta.
 
 **Lifecycle log.** To help find out why the panel refreshed, the panel keeps a
 short record, in its own memory only, of when it was hidden and shown and what
@@ -702,6 +757,9 @@ entry, or anything else the extension has read from Okta. The model answers
 with a plan. The extension checks it, says it back in its own words, and runs
 it against Okta itself, read only, through the same path as every other screen.
 **What was sent to the model**, under each answer, shows the exact text.
+**Ask again**, on an answer kept for a return, sends that same request to the
+model again, and when the answer changed an earlier one, that earlier answer
+with it. Nothing else is added to what is sent.
 
 What you type is your own: if you type a person's name, it is sent as you
 typed it.
@@ -723,7 +781,10 @@ storage on this computer. It is sent only to the endpoint, in the header you
 chose.
 
 **Forget** removes the endpoint, the model, the key, and Chrome's permission to
-reach that address. Saved reports stay; they run without the model.
+reach that address. Saved reports stay; they run without the model. From version
+1.28.0 it also gives up the model's last answer, if one was being kept for a
+return. A saved report's last run, which used no model, stays for its half
+hour.
 
 What the endpoint does with a request is set by whoever runs it, under your
 agreement with them. The developer of this extension has no access to it.
