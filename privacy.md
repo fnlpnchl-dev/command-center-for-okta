@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 9, 2026 (version 1.28.0)
+Last updated: December 10, 2026 (version 1.28.1)
 
 ## The short version
 
@@ -846,6 +846,26 @@ It does not run on Okta sign-in pages, on end-user dashboards, or on any other
 website, and it cannot see which other sites you visit, with one exception you
 start yourself: a live trace, below.
 
+**From version 1.28.1, when it finds no Okta Admin Console tab, the extension
+asks Chrome why.** Chrome can keep an extension off a site in three ways: by
+the extension's own Site access setting, by a list of sites where no extension
+is allowed in this Chrome profile, or by your organization's policy. The panel
+could not tell any of these from no tab being open. So, only when no console
+tab is found:
+- it asks Chrome whether any of the sites above is being withheld from it in
+  this profile;
+- it offers a script that does nothing to each open tab whose address Chrome
+  does not show it. On a site the extension has no access to, Chrome refuses,
+  and nothing runs in the page. From the words of each refusal the extension
+  learns only whether this profile's list, or your organization's policy,
+  keeps extensions off that tab's site.
+
+It does not learn the address, title or content of any of those tabs. It keeps
+two counts (tabs kept off by the profile, tabs kept off by policy) in memory,
+to word the message, and sends them nowhere. **Allow in Chrome**, on that
+message, asks Chrome for the sites listed above and for nothing else; Chrome
+shows its own question, and the answer is yours.
+
 ## Sign-ins from somewhere else, past sign-ins, and sign-in health
 
 Authentication diagnostics › **Inspect** analyzes a sign-in that did not happen
@@ -982,7 +1002,7 @@ direction, and nothing else.
 | --- | --- |
 | `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
-| `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates |
+| `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates. From 1.28.1, also to learn from Chrome's refusal whether extensions are kept off an open tab's site, when no console tab is found (see "Where the extension runs") |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
 | optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; returned when it stops, with retry on Chrome wake after any cleanup failure. Nothing is asked for at install |
 | `alarms` | wakes the worker to expire trace capture and retry removal of optional grants |
