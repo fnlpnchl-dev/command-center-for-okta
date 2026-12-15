@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 10, 2026 (version 1.28.1)
+Last updated: December 14, 2026 (version 1.29.0)
 
 ## The short version
 
@@ -103,6 +103,28 @@ it, with their names and, where the result shows them, profile values.
 - Very large results are not kept: an Assistant report of more than 2,000
   rows, a rule check of more than 2,000 people, or an API explorer response
   over about 1 MB. The screen says so on a return, and Read again reads it.
+
+**From version 1.29.0, two more results are kept this way.**
+- **People › Count.** When you press **Count**, the extension reads the
+  people of your organization to count them by a profile attribute you choose:
+  the active people, or everyone if you choose **Everyone**, and at most
+  25,000. For a count by conditions it asks Okta's search only for the people
+  who meet them. Of each person it keeps the Okta id, name, login, status,
+  last sign-in, the date the account was created, and the profile's values,
+  since any of them may be the attribute you count by next. This is kept in
+  the panel's memory under the rules above (never on disk, never sent
+  anywhere, the same administrator and organization, half an hour), and the
+  conditions you typed are kept as typed work, below. A copied table or a
+  downloaded CSV is made only when you press its button, and goes where you
+  put it.
+- **A group's Members.** The member list is kept for a return when the group
+  has 5,000 members or fewer; a larger list is read again, as before. A
+  member now opens as a card on that page, drawn from the list already read.
+  For that, each member is held with division, title, manager and the date
+  the account was created, as well as the id, status, last sign-in, name,
+  login, email and department held before. The card's "In this group" line
+  is the extension's own check of the group's rules against that profile;
+  nothing more is read from Okta for it beyond the group's rule list.
 
 **What you typed is kept too, for the same half hour.** A group rule or a
 policy you were drafting, a change to a note you had not saved, a question
@@ -589,6 +611,18 @@ open that rule's card: the rule itself, by its ID. It is shown in the card and
 is not kept. A saved copy written by an earlier version of the extension is
 not shown after an update: it is removed, and the sheet is read from Okta.
 
+**From version 1.29.0, a person's card on a group's page in the Okta Admin
+Console.** When you click a person's name in a group's list of people there,
+or in the extension's Members sheet over that page, the extension reads that
+one person from Okta, by ID (one request), and shows the name, Okta ID,
+status, login, email, department, division, title, manager, last sign-in and
+the date the account was created in a card over the page. It is read only
+when you click. Only those fields leave the extension's worker for the page.
+They are held by the open card and nowhere else: not in the Members sheet,
+not in a saved copy, not in storage, and they are gone when the card closes,
+another card opens, the page changes or the tab is hidden. Nothing is sent
+anywhere but your Okta organization.
+
 **While it is on screen.** Okta is asked who is signed in about every 45
 seconds (one request each time, and nothing else). The sheet is put away, and
 its rows leave the page at once, when:
@@ -720,7 +754,7 @@ never written to disk, in either mode. If you turned a cache mode on before
 this version, these sections stay live until you choose the mode again with
 the new text; Settings says so.
 
-- Kept: the rows the section shows (for people: id, status, last sign-in, name, login, email and department; for rules: the name, status, expression and the groups they name). Never kept: a group's push history (System Log), any overview, any header, the rule screen, any finding such as missing assignments or lost access, and any section Okta did not answer in full.
+- Kept: the rows the section shows (for people: id, status, last sign-in, name, login, email and department, and from version 1.29.0, for a group's members, also division, title, manager and the date the account was created; for rules: the name, status, expression and the groups they name). Never kept: a group's push history (System Log), any overview, any header, the rule screen, any finding such as missing assignments or lost access, and any section Okta did not answer in full.
 - Shown: only after Okta has answered a read of the group, user or application itself, sent after you pressed the section, or after a new request asking who is signed in. The section is labelled **Saved copy** with when it was read. Checks of current access are turned off on a saved copy until you press Sync.
 - Removed: when Okta refuses that group, user or application; when you choose Live access; when the panel's refresh button is pressed; after 5 minutes; and when the browser closes. A removal the browser refuses is held back on the same rule as a sheet's ("Retired, then deleted"). While a saved section stays on screen, who is signed in is asked again about every 45 seconds, and it is put away on the same rule as a saved sheet.
 - A copy kept by the side panel is never shown by the console overlay, nor the other way round.
