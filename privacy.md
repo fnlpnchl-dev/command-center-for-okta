@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 14, 2026 (version 1.29.0)
+Last updated: December 15, 2026 (version 1.30.0)
 
 ## The short version
 
@@ -125,6 +125,30 @@ it, with their names and, where the result shows them, profile values.
   login, email and department held before. The card's "In this group" line
   is the extension's own check of the group's rules against that profile;
   nothing more is read from Okta for it beyond the group's rule list.
+
+**From version 1.30.0, Count and query is on five screens and can ask more.**
+It is on People, Groups, Applications, Rules and Policies. None of them is
+read until you press **Count**. Opening the screen reads the list of profile
+attributes and user types, and typing the name of a group or an application
+in a condition asks Okta's search for it.
+- For groups, applications, group rules and policies, the extension reads the
+  list itself and what a question about it needs: for groups, the group rules;
+  for applications, the authentication policies' names and, only when you ask
+  about them, the groups assigned and whether anyone is assigned; for policies,
+  their rules, and the names of the applications, groups and network zones
+  they involve.
+- For people, a question can also need who is in a group you name, who is
+  assigned an application you name, who signed in to it in the last 90 days
+  (from Okta's System Log: only which person, of each entry), who has an admin
+  role, and the kinds of MFA method a person has enrolled. Each is read only
+  when a condition asks about it. Of a method only its kind is kept, never a
+  phone number, a device or a key.
+- Of each person, the dates the account was activated, last changed status,
+  last changed password and was last updated, and the user type, are held
+  beside what is listed above. All of it is kept in the panel's memory under
+  the same rules, never on disk, and never sent anywhere.
+- If you press **Save**, the conditions are kept in this browser: see "Saved
+  questions" below.
 
 **What you typed is kept too, for the same half hour.** A group rule or a
 policy you were drafting, a change to a note you had not saved, a question
@@ -270,6 +294,7 @@ so one org's data is never shown in another:
 | What | What it holds | Kept because |
 | --- | --- | --- |
 | Notes | the text you write, and which person, group, application or rule it is about | you wrote a note |
+| Saved questions | up to 40 for each kind of thing: the name you gave, and the conditions as you typed them, including any value or pasted list in them, and the name and Okta id of a group, an application or a user type you chose. Never who or what was found | you pressed **Save** under Count and query. The × beside each removes it |
 | Watchlist | the groups and applications you watch, and their member counts when last checked | you chose to watch one |
 | Snapshots | the members of one group or application at the moment you took it: each person's Okta id, name and login | you took a snapshot, to compare with later |
 | Stale access checks | for each of the last 24 checks: when, at which threshold, and how many were found; and which people, by the kind of finding and their Okta id only, with when each was first found | you ran a check, so the next one can say what is new, what was resolved, and how long the rest have been open |
@@ -622,6 +647,16 @@ They are held by the open card and nowhere else: not in the Members sheet,
 not in a saved copy, not in storage, and they are gone when the card closes,
 another card opens, the page changes or the tab is hidden. Nothing is sent
 anywhere but your Okta organization.
+
+**From version 1.30.0, that card shows every attribute of the person's
+profile,** and the dates the account was activated, last changed status, last
+changed password and was last updated. The whole profile then leaves the
+extension's worker for the card, and is held by the open card and nowhere
+else, as above. What Okta sends beside the profile (credentials, links) never
+leaves the worker. To name the attributes, the extension also reads your
+organization's user types and its list of profile attributes, which say
+nothing about any person; these are kept in the worker's memory for up to an
+hour.
 
 **While it is on screen.** Okta is asked who is signed in about every 45
 seconds (one request each time, and nothing else). The sheet is put away, and
@@ -1034,7 +1069,7 @@ direction, and nothing else.
 
 | Permission | Why |
 | --- | --- |
-| `storage` | keep your preferences, the notes, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
+| `storage` | keep your preferences, the notes, saved questions, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates. From 1.28.1, also to learn from Chrome's refusal whether extensions are kept off an open tab's site, when no console tab is found (see "Where the extension runs") |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
