@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 15, 2026 (version 1.30.0)
+Last updated: December 15, 2026 (version 1.31.0)
 
 ## The short version
 
@@ -149,6 +149,20 @@ in a condition asks Okta's search for it.
   the same rules, never on disk, and never sent anywhere.
 - If you press **Save**, the conditions are kept in this browser: see "Saved
   questions" below.
+
+**From version 1.31.0, Org changes.** Nothing is read until you press **Read
+from Okta**. It then reads your group rules, the people of your
+organization who are not deactivated, with their profiles (at most 25,000), and, for the days you
+choose (at most 90), the System Log's entries for people added to or removed
+from groups and for changed profiles. Reviewing a change can also read the
+applications a group opens, who is in a group, which groups the people who
+moved or a person you choose are in, and who signed in to an application; each
+only when you open the review or press its button. All of it is kept in the
+panel's memory under the rules above, and nothing is sent anywhere but your
+Okta organization. Two things are kept in this browser, only when you ask:
+your decisions, and a copy of the organization to compare with later. See
+"Org changes decisions" and "Org changes copy" below. A list you paste to plan
+a change is kept as typed work, in memory.
 
 **What you typed is kept too, for the same half hour.** A group rule or a
 policy you were drafting, a change to a note you had not saved, a question
@@ -295,6 +309,8 @@ so one org's data is never shown in another:
 | --- | --- | --- |
 | Notes | the text you write, and which person, group, application or rule it is about | you wrote a note |
 | Saved questions | up to 40 for each kind of thing: the name you gave, and the conditions as you typed them, including any value or pasted list in them, and the name and Okta id of a group, an application or a user type you chose. Never who or what was found | you pressed **Save** under Count and query. The × beside each removes it |
+| Org changes decisions | for each change you reviewed: what changed, and for each group you decided on, the decision, its end date and note, who decided and when, and the names and Okta ids of the groups and people it concerns | you pressed Keep, Let go or Ask. **Delete Org changes data** in Settings removes them all |
+| Org changes copy | one copy per org, in the extension's own IndexedDB: when it was taken, and for each person who was not deactivated the Okta id, name, login, department, division, organization, cost center, title, user type, manager, and any attribute an active group rule compares with a value | you pressed **Keep a copy to compare with next time**. It is never replaced by itself. **Delete the copy** removes it, as does **Delete Org changes data** in Settings; clearing caches does not |
 | Watchlist | the groups and applications you watch, and their member counts when last checked | you chose to watch one |
 | Snapshots | the members of one group or application at the moment you took it: each person's Okta id, name and login | you took a snapshot, to compare with later |
 | Stale access checks | for each of the last 24 checks: when, at which threshold, and how many were found; and which people, by the kind of finding and their Okta id only, with when each was first found | you ran a check, so the next one can say what is new, what was resolved, and how long the rest have been open |
@@ -1069,7 +1085,7 @@ direction, and nothing else.
 
 | Permission | Why |
 | --- | --- |
-| `storage` | keep your preferences, the notes, saved questions, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
+| `storage` | keep your preferences, the notes, saved questions, Org changes decisions, watchlist, snapshots and reviews you choose to keep, the explicit historical records listed above, your choice of directory caching mode, your choice of overlay saved copies, the console appearance, and the section the panel reopens on. Session cache copies of overlay sheets are kept in Chrome's session storage. If the browser refuses to remove an overlay copy, the record that holds it back (an address, ids and a time, no Okta data) is kept here until the removal is done. Saved directory lists and overlay sheets, when you turn on Persistent cache, are kept in the extension's own IndexedDB databases, which need no permission |
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates. From 1.28.1, also to learn from Chrome's refusal whether extensions are kept off an open tab's site, when no console tab is found (see "Where the extension runs") |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
