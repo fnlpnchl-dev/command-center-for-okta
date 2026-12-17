@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 16, 2026 (version 1.31.1)
+Last updated: December 17, 2026 (version 1.32.0)
 
 ## The short version
 
@@ -227,26 +227,26 @@ screen you open, that can include:
 This is your own Okta directory data, read with your own permissions. The
 extension cannot see anything your Okta administrator role cannot already see.
 
-When you open a person, a group or an application in the Admin Console, the
-extension reads a short summary of it for the launcher's card, in the
-background, at the lowest priority: a few requests, plus what it already keeps.
-**Have the card ready before it is opened**, in Settings, turns this off, and the
-card is then read only when you open the launcher.
+From version 1.32.0, moving around the Admin Console reads nothing for the
+small Command Center icon, and opening its menu reads nothing. Earlier versions
+read a short summary of each person, group or application you opened there.
+The summary is read once, with a few requests, when you open one of the large
+overlays: it gives the counts on the tabs and the Overview. It is held in the
+memory of that Okta page until the overlay is closed or shows something else,
+or Okta refuses you that person, group or application, and it is never written
+to any storage.
 
-From version 1.23.6, a card that has been read is kept in the memory of that
-Okta page for up to five minutes after it was read, in every mode, so opening
-the launcher again, or coming back to the page from another window, does not
-read it again. It is taken off the page while the page is hidden. It is never
-written to any storage. It is shown again only after Okta has answered a
-request made at that moment, confirming that the same administrator is signed
-in to the same organization in the same console page; if Okta does not answer
-within 15 seconds, or names someone else, the card is dropped and read again.
-It also goes when you press the circle beside it (which reads it from Okta
-again), when Okta refuses you the group, user or application, when saved
-copies are cleared, and when you leave the page. It shows when it was read.
-It is what was read, shown again: not a new read, and not evidence of what
-Okta would say now. What you type in the
-launcher's search is sent only to your own Okta org, as a search.
+From version 1.32.0, resting the pointer on a name in the side panel or in an
+overlay shows a small card drawn from what has already been read: no request
+is made. Opening a card by pressing a name may read about that one person,
+group, application or group rule from Okta with a few requests: the item
+itself, and what the card shows beside it, such as a person's admin roles and
+applications, a group's applications and group rules, or an application's
+groups and certificates. What is read for a card is held in memory, not in
+storage.
+
+What you type in the
+menu's search is sent only to your own Okta org, as a search.
 What you type into Workflows › **Build a flow** is not sent anywhere, not
 even to Okta: it is read in the panel and forgotten when you leave the screen.
 
@@ -290,9 +290,9 @@ computer, in this browser profile. None of it is sent anywhere.
 | `railPinned` | whether the navigation rail is pinned open |
 | `syncFollow` | whether the panel follows the Admin Console |
 | `syncPush` | whether the console follows the panel |
-| `consoleActions` | whether the launcher is shown in the Admin Console |
-| `consoleWarm` | whether the launcher's card is read before it is opened |
-| `consolePos` | which corner of the Admin Console the launcher sits in |
+| `consoleActions` | whether the Command Center icon is shown in the Admin Console |
+| `consoleCards` | whether a click on a group rule or a person on Okta's group pages opens the extension's card |
+| `consolePos` | which corner of the Admin Console the icon sits in |
 | `workflowChecks` | which follow-up checks Workflows › Health runs |
 | `liveStrip` | whether Live activity is on, how often it checks, and when it pauses |
 | `massThreshold` | how many of one kind of change within an hour the home calls a mass change |
@@ -528,10 +528,10 @@ download and include INCOMPLETE in the file name.
 
 **In memory during a read.** An operation holds its pages while you work.
 Completed HTTP responses do not authorize another directory read. Live activity
-keeps the events it has displayed in panel memory. When the launcher's card for
-a group has read your organization's whole rule list, the extension's
+keeps the events it has displayed in panel memory. When the summary of a group
+has read your organization's whole rule list, the extension's
 background worker holds that list for the group's Members sheet opened from the
-same card, so the sheet does not read it again: it is used once, only within
+same overlay, so the sheet does not read it again: it is used once, only within
 one minute, only for the same organization, administrator, console page and
 tab, and never for a Sync or the Rules sheet. It is never written to storage,
 and it goes when it is used, when newer lists replace it (at most four are
@@ -649,7 +649,9 @@ again the next time it is shown.
 From version 1.23.8, a saved Rules sheet in Persistent cache, which keeps each
 rule's name and state but not its condition, reads one rule from Okta when you
 open that rule's card: the rule itself, by its ID. It is shown in the card and
-is not kept. A saved copy written by an earlier version of the extension is
+is not kept. From version 1.32.0, a rule's card also reads the names of up to 20
+people the rule always skips (one request, only when there are any). They are
+held in the page's memory and not stored. A saved copy written by an earlier version of the extension is
 not shown after an update: it is removed, and the sheet is read from Okta.
 
 **From version 1.29.0, a person's card on a group's page in the Okta Admin
@@ -692,7 +694,7 @@ all, so no exact limit on how long a sheet can stay on screen is promised.
 or no longer has the group, user or application itself (404), every saved copy
 of that group, user or application for you in that organization is retired.
 This includes the side panel's copies. The rows on screen go at once, and so
-do the launcher's counts for it. Other Okta tabs of the same organization are
+do the counts held for it. Other Okta tabs of the same organization are
 told, and put away a copy they show; if the browser cannot pass that on, they
 put it away at their own next check, within about a minute. A rate limit
 (429), a network failure, or a section Okta does not support (404 on the
