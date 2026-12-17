@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 15, 2026 (version 1.31.0)
+Last updated: December 16, 2026 (version 1.31.1)
 
 ## The short version
 
@@ -160,7 +160,7 @@ moved or a person you choose are in, and who signed in to an application; each
 only when you open the review or press its button. All of it is kept in the
 panel's memory under the rules above, and nothing is sent anywhere but your
 Okta organization. Two things are kept in this browser, only when you ask:
-your decisions, and a copy of the organization to compare with later. See
+your answers about each change, and a copy of the organization to compare with later. See
 "Org changes decisions" and "Org changes copy" below. A list you paste to plan
 a change is kept as typed work, in memory.
 
@@ -309,7 +309,7 @@ so one org's data is never shown in another:
 | --- | --- | --- |
 | Notes | the text you write, and which person, group, application or rule it is about | you wrote a note |
 | Saved questions | up to 40 for each kind of thing: the name you gave, and the conditions as you typed them, including any value or pasted list in them, and the name and Okta id of a group, an application or a user type you chose. Never who or what was found | you pressed **Save** under Count and query. The × beside each removes it |
-| Org changes decisions | for each change you reviewed: what changed, and for each group you decided on, the decision, its end date and note, who decided and when, and the names and Okta ids of the groups and people it concerns | you pressed Keep, Let go or Ask. **Delete Org changes data** in Settings removes them all |
+| Org changes decisions | for each change you reviewed: what changed, and for each group you decided on, the decision, its end date and note, who decided and when, and the names and Okta ids of the groups and people it concerns | you answered whether people need a group. **Delete Org changes data** in Settings removes them all |
 | Org changes copy | one copy per org, in the extension's own IndexedDB: when it was taken, and for each person who was not deactivated the Okta id, name, login, department, division, organization, cost center, title, user type, manager, and any attribute an active group rule compares with a value | you pressed **Keep a copy to compare with next time**. It is never replaced by itself. **Delete the copy** removes it, as does **Delete Org changes data** in Settings; clearing caches does not |
 | Watchlist | the groups and applications you watch, and their member counts when last checked | you chose to watch one |
 | Snapshots | the members of one group or application at the moment you took it: each person's Okta id, name and login | you took a snapshot, to compare with later |
