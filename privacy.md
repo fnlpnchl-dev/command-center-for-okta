@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 17, 2026 (version 1.33.0)
+Last updated: December 18, 2026 (version 1.33.1)
 
 ## The short version
 
@@ -311,6 +311,7 @@ computer, in this browser profile. None of it is sent anywhere.
 | `timeFormat` | whether times are written 12-hour or 24-hour |
 | `timeZone` | the time zone Okta's times are written in |
 | `railPinned` | whether the navigation rail is pinned open |
+| `placesGuideClosed` | whether you closed **Where things are**, the guide to the six places at the top of Needs attention |
 | `syncFollow` | whether the panel follows the Admin Console |
 | `syncPush` | whether the console follows the panel |
 | `consoleActions` | whether the Command Center icon is shown in the Admin Console |
