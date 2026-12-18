@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 17, 2026 (version 1.32.0)
+Last updated: December 17, 2026 (version 1.32.1)
 
 ## The short version
 
@@ -231,10 +231,13 @@ From version 1.32.0, moving around the Admin Console reads nothing for the
 small Command Center icon, and opening its menu reads nothing. Earlier versions
 read a short summary of each person, group or application you opened there.
 The summary is read once, with a few requests, when you open one of the large
-overlays: it gives the counts on the tabs and the Overview. It is held in the
-memory of that Okta page until the overlay is closed or shows something else,
-or Okta refuses you that person, group or application, and it is never written
-to any storage.
+overlays: it gives the counts on the tabs and the Overview. From version
+1.32.1 it includes your organization's list of group rules and, where what you
+read is kept, the last change to a group's members from the System Log. It is held in the memory of
+that Okta page until the overlay is closed or shows something else, or Okta
+refuses you that person, group or application. It is written to storage only
+if you chose to keep what you read (see
+[Console overlay saved copies](#console-overlay-saved-copies-when-you-turn-them-on)).
 
 From version 1.32.0, resting the pointer on a name in the side panel or in an
 overlay shows a small card drawn from what has already been read: no request
@@ -243,7 +246,7 @@ group, application or group rule from Okta with a few requests: the item
 itself, and what the card shows beside it, such as a person's admin roles and
 applications, a group's applications and group rules, or an application's
 groups and certificates. What is read for a card is held in memory, not in
-storage.
+storage, unless you chose to keep what you read.
 
 What you type in the
 menu's search is sent only to your own Okta org, as a search.
@@ -622,29 +625,36 @@ application pages. Neither choice turns the other on. It is yours, in one
 organization: another administrator, or you in another organization, starts
 in Live access.
 
+**From version 1.32.1, the overlay asks you once whether to keep what you
+read.** "Keep it" turns on Persistent cache for you in that organization, for
+7 days, people included. "Not now" keeps nothing and is remembered. Nothing is
+kept on your computer without that yes, or the same choice made in Settings.
+
 | Mode | What is kept | Where | For how long |
 |---|---|---|---|
 | **Live access** (default) | nothing | — | — |
-| **Session cache** | a sheet Okta answered in full: group members, group applications, group push mappings, group rules, user groups, application assignments, application groups | Chrome's session storage, which only the extension's own pages and background worker can read, never Okta's page; never on disk | 5 minutes, and never past closing the browser |
-| **Persistent cache** | group applications, group push mappings, application groups and group rules (each rule's expression left out); the people sheets as in Session cache | the extension's own IndexedDB database (`cc-overlay`) in this browser profile | 8 hours unless you choose 1, 4 or 24 |
+| **Session cache** | a sheet Okta answered in full: group members, group applications, group push mappings, group rules, user groups, application assignments, application groups | Chrome's session storage, which only the extension's own pages and background worker can read, never Okta's page; never on disk | until you press Sync, for at most 8 hours (5 minutes before version 1.32.1), and never past closing the browser |
+| **Persistent cache**, chosen in version 1.32.1 or later ("Keep it") | every sheet about one group, person or application that Okta answered: members, groups, applications, group rules with their conditions, push mappings, admin roles, sign-in factors, seats, provisioning and history from the System Log; how each membership arrived; the counts on the tabs; and the preview of a row. This includes people's names, logins and statuses | the extension's own IndexedDB database (`cc-overlay`) in this browser profile on this computer | until you press Sync, for at most 7 days; you can choose 1, 4, 8 or 24 hours, or 3 days |
+| **Persistent cache**, chosen before version 1.32.1 | group applications, group push mappings, application groups and group rules (each rule's expression left out); the people sheets as in Session cache | the same database | 8 hours unless you choose another time |
 
-**Never kept, in any mode:** roles, factors, the System Log, provisioning,
-access reviews, seats, current access conclusions, rule impact, findings,
-exports, how each membership arrived (by rule or by hand), and any sheet Okta
-did not answer in full.
+**Never kept, in any mode:** access reviews, rule impact, findings, exports, a
+person's whole profile in their card, and any read that failed or was held
+back. Live access, Session cache and a Persistent cache chosen before version
+1.32.1 also never keep roles, factors, the System Log, provisioning or seats.
 
 **Showing a saved sheet.** It is not read from Okta again. One request asks
 Okta who is signed in, sent after you opened the sheet, and the first time in
 a console page the group, user or application itself is read. The saved rows
 are shown only if Okta names you and still lets you read that resource. The
-sheet is labelled **Saved copy** with when it was read.
+sheet says when it was last synced. Sync reads it from Okta again.
 
-From version 1.23.6, a group's Members sheet shown from a saved copy then asks
-Okta how each membership arrived (by rule or by hand), as a sheet read live
-does: the group rule list once, then one request per membership, a batch at a
-time, for as long as the sheet is open. Those answers are shown beside the
-saved rows and are never kept: the saved copy holds none, and they are asked
-again the next time it is shown.
+How each membership arrived (by a group rule or not) is asked of Okta one
+membership at a time, a batch at a time, for as long as the sheet is open.
+From version 1.32.1 those answers are kept with the sheet they are about, in
+the same place and for as long, with the names and conditions of the group
+rules they name. Opening the sheet again asks only about what is missing;
+Sync asks about all of it again. In versions 1.23.4 to 1.32.0 they were not
+kept, and were asked again at every opening.
 
 From version 1.23.8, a saved Rules sheet in Persistent cache, which keeps each
 rule's name and state but not its condition, reads one rule from Okta when you
@@ -663,7 +673,7 @@ the date the account was created in a card over the page. It is read only
 when you click. Only those fields leave the extension's worker for the page.
 They are held by the open card and nowhere else: not in the Members sheet,
 not in a saved copy, not in storage, and they are gone when the card closes,
-another card opens, the page changes or the tab is hidden. Nothing is sent
+another card opens or the page changes. Nothing is sent
 anywhere but your Okta organization.
 
 **From version 1.30.0, that card shows every attribute of the person's
@@ -678,17 +688,18 @@ hour.
 
 **While it is on screen.** Okta is asked who is signed in about every 45
 seconds (one request each time, and nothing else). The sheet is put away, and
-its rows leave the page at once, when:
-- Okta names someone else;
-- Okta does not answer within 15 seconds;
-- the extension cannot confirm the same organization, administrator and
-  console page after Chrome has stopped and restarted its background worker;
-- its last confirmation is more than about a minute old, which a check every
-  few seconds notices after the computer wakes.
+its rows leave the page at once, when Okta names someone else, or no longer
+accepts the sign-in.
 
-A group sheet closes when its tab is hidden, and nothing is checked while it
-is hidden. While the browser or the computer is suspended, no code runs at
-all, so no exact limit on how long a sheet can stay on screen is promised.
+From version 1.32.1 nothing else puts it away. When Okta does not answer, or
+Chrome has stopped the extension's background worker, or the computer was
+asleep, the rows stay, the sheet says since when Okta has not confirmed who is
+signed in, and it is asked again. A sheet, and an open card, also stay when
+you look at another tab or window: nothing is checked while the page is
+hidden, and it is asked when you come back. So if another administrator signs
+in in this browser while the page is hidden or Okta cannot be reached, the
+rows you left open stay on the page until Okta's next answer. Close the sheet
+if you share the browser.
 
 **When Okta refuses.** If Okta refuses a read of a section (HTTP 401 or 403),
 or no longer has the group, user or application itself (404), every saved copy
@@ -761,12 +772,12 @@ profile on this computer, without signing in to Okta.
 
 **When a copy stops being shown, and when it is deleted.** These are not the
 same moment.
-- A copy is no longer shown once it is older than its mode's limit: 5 minutes
-  in Session cache, or the hours you chose in Persistent cache (at most 24).
+- A copy is no longer shown once it is older than its mode's limit: 8 hours
+  in Session cache, or the time you chose in Persistent cache (at most 7 days).
 - It is physically deleted when any of these happens:
   - something tries to show it after that limit;
   - the extension's background worker next starts. Copies past the longest
-    limit (24 hours) are deleted then, and session copies past 5 minutes;
+    limit (7 days) are deleted then, and session copies past 8 hours;
   - a newer copy needs the space;
   - you choose Live access, or **Clear overlay saved copies**;
   - Okta refuses the resource.
