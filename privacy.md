@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 17, 2026 (version 1.32.1)
+Last updated: December 17, 2026 (version 1.33.0)
 
 ## The short version
 
@@ -247,6 +247,26 @@ itself, and what the card shows beside it, such as a person's admin roles and
 applications, a group's applications and group rules, or an application's
 groups and certificates. What is read for a card is held in memory, not in
 storage, unless you chose to keep what you read.
+
+From version 1.33.0, the side panel and the large overlays can draw a map of who
+can open what. Nothing is read for it until you press **Draw the map**, which
+says first about how many requests it takes. It reads, from your own Okta org,
+the person, group or application it is about, the groups, applications and
+people on the map, your organization's group rules, which group rule Okta
+credits for a membership, and up to 90 days of the System Log for that person
+or group. In the side panel the map is held in memory with the other results of
+your visit, for half an hour at most, and is never written to any storage. On
+Okta's page it is held in that page's memory until the overlay is closed or
+shows something else, and it is kept as the rows under it are: nowhere in Live
+access; a group's or an application's map in Session cache; and, only if you
+chose "Keep it", every map, a person's included, in Persistent cache for as
+long as you chose. Only a map Okta answered in full is kept: one that was
+stopped, paused or missing an answer is shown and not kept. A map that reached
+one of the extension's own limits (the first 2,000 people of an application,
+the latest 1,000 changes in the System Log) is kept, and says under its title
+that it is part of the whole. A kept map says when it was last synced, and
+Sync removes it and reads again. If Okta refuses the map's read, every saved
+copy of that person, group or application is removed.
 
 What you type in the
 menu's search is sent only to your own Okta org, as a search.
@@ -634,7 +654,7 @@ kept on your computer without that yes, or the same choice made in Settings.
 |---|---|---|---|
 | **Live access** (default) | nothing | — | — |
 | **Session cache** | a sheet Okta answered in full: group members, group applications, group push mappings, group rules, user groups, application assignments, application groups | Chrome's session storage, which only the extension's own pages and background worker can read, never Okta's page; never on disk | until you press Sync, for at most 8 hours (5 minutes before version 1.32.1), and never past closing the browser |
-| **Persistent cache**, chosen in version 1.32.1 or later ("Keep it") | every sheet about one group, person or application that Okta answered: members, groups, applications, group rules with their conditions, push mappings, admin roles, sign-in factors, seats, provisioning and history from the System Log; how each membership arrived; the counts on the tabs; and the preview of a row. This includes people's names, logins and statuses | the extension's own IndexedDB database (`cc-overlay`) in this browser profile on this computer | until you press Sync, for at most 7 days; you can choose 1, 4, 8 or 24 hours, or 3 days |
+| **Persistent cache**, chosen in version 1.32.1 or later ("Keep it") | every sheet about one group, person or application that Okta answered: members, groups, applications, group rules with their conditions, push mappings, admin roles, sign-in factors, seats, provisioning and history from the System Log; how each membership arrived; the counts on the tabs; the preview of a row; and, from version 1.33.0, an access map you drew. This includes people's names, logins and statuses | the extension's own IndexedDB database (`cc-overlay`) in this browser profile on this computer | until you press Sync, for at most 7 days; you can choose 1, 4, 8 or 24 hours, or 3 days |
 | **Persistent cache**, chosen before version 1.32.1 | group applications, group push mappings, application groups and group rules (each rule's expression left out); the people sheets as in Session cache | the same database | 8 hours unless you choose another time |
 
 **Never kept, in any mode:** access reviews, rule impact, findings, exports, a
