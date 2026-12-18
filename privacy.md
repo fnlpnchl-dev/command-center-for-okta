@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 18, 2026 (version 1.33.2)
+Last updated: December 18, 2026 (version 1.33.3)
 
 ## The short version
 
@@ -669,8 +669,13 @@ a console page the group, user or application itself is read. The saved rows
 are shown only if Okta names you and still lets you read that resource. The
 sheet says when it was last synced. Sync reads it from Okta again.
 
-How each membership arrived (by a group rule or not) is asked of Okta one
-membership at a time, a batch at a time, for as long as the sheet is open.
+How each membership arrived (by a group rule or not) is asked of Okta for as
+long as the sheet is open. From version 1.33.3 it is asked with the member
+list itself, 200 members to a request, and a few memberships are also asked
+about one at a time, to compare Okta's two answers. Where Okta's member list
+does not say it, each membership is asked about one at a time, a batch at a
+time, as in earlier versions. What is read is the same either way: the IDs
+and names of the group rules that manage a membership.
 From version 1.32.1 those answers are kept with the sheet they are about, in
 the same place and for as long, with the names and conditions of the group
 rules they name. Opening the sheet again asks only about what is missing;
