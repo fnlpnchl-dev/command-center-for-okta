@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 18, 2026 (version 1.33.4)
+Last updated: December 20, 2026 (version 1.34.0)
 
 ## The short version
 
@@ -669,6 +669,56 @@ a console page the group, user or application itself is read. The saved rows
 are shown only if Okta names you and still lets you read that resource. The
 sheet says when it was last synced. Sync reads it from Okta again.
 
+**From version 1.34.0, group push mappings are kept for the organization, not
+only one group at a time.** In Session cache and Persistent cache the
+extension also keeps one record for you in that organization. It holds each
+application's whole list of group push mappings (for each mapping: its ID, the
+IDs of the group pushed and of the group written to, its status, when it last
+pushed and Okta's error text), the list of applications able to push a group
+(their IDs, names, labels, status, sign-on mode, features and dates), the names
+of the groups written to that it looked up, with when each was looked up, and
+the IDs of applications Okta refused you, with when, and the IDs of groups whose
+part of a list was put right since the list was read whole, with when. No person is in it. It is
+kept in the same place and for as long as a push mappings sheet in the table
+above, and is never larger than Session cache holds for one copy (about 2 MiB):
+past that, the longest lists are left out and those applications are asked
+about one group at a time. Sync on a push mappings sheet reads it again and
+replaces it. Nothing of it is kept in Live access, and nothing of it is kept
+from an export.
+
+**Read in the background, without a click.** In Session cache and Persistent
+cache, when you open the Okta admin console, the extension reads each
+application's push mappings in the background to fill or refresh that record,
+if it is missing, incomplete or more than a day old. It does the same after a
+push mappings sheet or the side panel's Group push tab has its answer, for the
+applications that answer did not need. These reads ask two applications at a
+time, wait while you are opening anything else, stay behind the share of
+Okta's rate limit the extension leaves for your own console, and stop when you
+close the tab or when Okta no longer names you as signed in. They are only
+reads, like everything else the extension sends. In Live access none of this
+happens. The one exception is a browser profile shared by several administrators:
+if another administrator chose Session or Persistent cache for the same
+organization in it, opening the console while you are in Live access sends one
+request asking Okta who is signed in, and then nothing more.
+
+The record is used to know which applications to ask when you open a group, on
+Okta's group page, in the side panel's Group push tab (only where your choice
+of mode included the side panel's sections) and on a group's card, so that not
+every application is asked again. Each time, Okta is asked for that group, for
+its count of push mappings, and again for each application kept as pushing it,
+and the rows shown as the answer are what Okta answered then. An application
+kept as not pushing the group is not asked again while those answers add up to
+Okta's count, and the sheet says so with the date those lists were read.
+Where your access to the group was already confirmed in that console page in
+the last five minutes, the kept rows can be shown for the moment it takes to
+ask Okta, marked As kept with when they were kept, and are then replaced by
+Okta's answer. If Okta cannot be asked about an application at that moment,
+its kept rows stay on the sheet, marked As kept with their date and the
+reason. Names of groups and applications taken from the record are said to be
+as kept, with their date. If Okta refuses you a read of an application, its
+kept list is removed. This one record serves both the console overlay and the
+side panel.
+
 How each membership arrived (by a group rule or not) is asked of Okta for as
 long as the sheet is open. From version 1.33.3 it is asked with the member
 list itself, 200 members to a request, and a few memberships are also asked
@@ -847,7 +897,7 @@ the new text; Settings says so.
 - Kept: the rows the section shows (for people: id, status, last sign-in, name, login, email and department, and from version 1.29.0, for a group's members, also division, title, manager and the date the account was created; for rules: the name, status, expression and the groups they name). Never kept: a group's push history (System Log), any overview, any header, the rule screen, any finding such as missing assignments or lost access, and any section Okta did not answer in full.
 - Shown: only after Okta has answered a read of the group, user or application itself, sent after you pressed the section, or after a new request asking who is signed in. The section is labelled **Saved copy** with when it was read. Checks of current access are turned off on a saved copy until you press Sync.
 - Removed: when Okta refuses that group, user or application; when you choose Live access; when the panel's refresh button is pressed; after 5 minutes; and when the browser closes. A removal the browser refuses is held back on the same rule as a sheet's ("Retired, then deleted"). While a saved section stays on screen, who is signed in is asked again about every 45 seconds, and it is put away on the same rule as a saved sheet.
-- A copy kept by the side panel is never shown by the console overlay, nor the other way round.
+- A copy kept by the side panel is never shown by the console overlay, nor the other way round. The one exception is the record of group push mappings described above, which both use, under the overlay's rules, to know which applications to ask.
 
 **Console appearance.** Settings › Console appearance keeps one display
 preference (Precision Light, Midnight Dark or System; Comfortable or Compact
