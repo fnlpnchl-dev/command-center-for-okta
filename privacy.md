@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 20, 2026 (version 1.34.0)
+Last updated: December 20, 2026 (version 1.35.0)
 
 ## The short version
 
@@ -218,6 +218,13 @@ screen you open, that can include:
 - event hooks and inline hooks, and API tokens with the admin roles of the people who own them
 - administrator role assignments
 - System Log events
+- from version 1.35.0, on Applications › Access requests: Okta Identity
+  Governance's access request catalog (each entry's name, label, whether it can be
+  requested and the application it is about, and what is listed under an entry);
+  and, for an application whose row you open, its access request conditions
+  (who can ask, what they get, for how long, and the approval sequence named),
+  its approval sequences, and its requests. Of a request only its status and the
+  date it was made are used: who asked is not kept or shown
 - Okta's own policy simulation, when you run one in Authentication diagnostics:
   which policy and rule of each kind would apply to the person or groups you
   chose signing in to the application you chose. What you chose (by Okta id),
@@ -686,6 +693,37 @@ about one group at a time. Sync on a push mappings sheet reads it again and
 replaces it. Nothing of it is kept in Live access, and nothing of it is kept
 from an export.
 
+**From version 1.35.0, the access request catalog is kept the same way.** In
+Session cache and Persistent cache, where your choice included the side panel's
+sections, Applications › Access requests keeps one record for you in that
+organization, in the same place and for as long as the record of push mappings
+above. It holds exactly what the screen draws: the catalog's entries (their IDs,
+names, labels, whether each can be requested, and the application each is
+about); the list of applications (their IDs, names, labels, status, sign-on mode
+and features); and, for each application whose row you opened, with when it was
+read: its access request conditions (each one's ID, name, description, status,
+priority and approval sequence ID, and of its three settings only the type, a
+duration, and the names or IDs of the groups or entitlement bundles it lists; a
+setting of any other kind, one that names people or one Okta does not document,
+is kept as its type and how many it names, and the names are shown only when read
+from Okta), the IDs and names of its
+approval sequences, what is listed under its catalog entries (ID, name, label
+and whether it can be requested), and its requests as a status and a date each.
+No person is in it. Only a catalog and an application list read whole are kept,
+and only a set-up whose every part Okta answered in full (or refused, or
+answered that there is none). The screen shows the record again, with when it
+was last synced, only after Okta has confirmed who is signed in, and puts it away
+as every saved copy is put away when Okta no longer confirms it or it is
+retired. Opening a row you had not opened reads that application from Okta and
+adds it; nothing else is read until you press Sync, which reads the list again,
+asks Okta rather than the panel's memory of the last few minutes, and replaces
+the record. A refusal of the catalog, a 401 or a 404, on the tab or in its file,
+removes the record (the screen says whether it was removed), and an application
+Okta refuses you leaves it. Nothing of it is kept in Live
+access. The Access requests file takes each opened application's set-up from
+this record and reads the catalog and the application list again; it keeps
+nothing.
+
 **Read in the background, without a click.** In Session cache and Persistent
 cache, when you open the Okta admin console, the extension reads each
 application's push mappings in the background to fill or refresh that record,
@@ -985,7 +1023,10 @@ independent places:
 
 1. the script on the console page accepts only `GET` and `HEAD` requests, with
    the one exception below
-2. it rejects any path that is not a same-origin `/api/v1/` path
+2. it rejects any path that is not a same-origin `/api/v1/` path, but for, from
+   version 1.35.0, the few read-only addresses of Okta Identity Governance's
+   access requests named under "What the extension reads", each by its exact
+   shape and with the query words Okta documents for it
 3. there is no interface anywhere in the extension that submits a change
 
 **The one exception is Okta's policy simulation**, the API behind Okta's own
