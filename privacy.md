@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 20, 2026 (version 1.35.0)
+Last updated: December 23, 2026 (version 1.36.0)
 
 ## The short version
 
