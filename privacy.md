@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 23, 2026 (version 1.36.1)
+Last updated: December 24, 2026 (version 1.37.0)
 
 ## The short version
 
@@ -280,6 +280,42 @@ menu's search is sent only to your own Okta org, as a search.
 What you type into Workflows › **Build a flow** is not sent anywhere, not
 even to Okta: it is read in the panel and forgotten when you leave the screen.
 
+**From version 1.37.0, Find a flow on Okta's Workflows Console.** On your
+organization's Workflows Console (an address like
+`https://your-org.workflows.okta.com`) the extension adds a **Find a flow**
+button, to find a flow by name across every folder. Nothing is read when the
+page loads. When you open it and no list is kept yet, or when you press
+**Sync**, it reads from that console, with the session you are signed in to
+there:
+
+- the id of your Workflows organization;
+- the folders;
+- for each folder, its flows.
+
+From those answers it keeps only this: for a folder its id, its name and the
+folder it is in; for a flow its id, its name, its folder and whether it is on.
+It does not read what a flow does, its cards, its connections, its tables or
+its history of runs. These are read-only requests to three addresses of the
+console itself (`/app/api/org`, `/app/api/group` and `/app/api/flo`). Okta does
+not publish them and may change them; if it does, the panel says that the
+flows could not be listed, and reads nothing else instead. What you type in
+its search box is matched in the page and sent nowhere. **Export** writes the
+list to a file on this computer.
+
+To open with Ctrl+K (Command+K on a Mac) or "/", and so that keys typed in
+its search box do not reach the page behind it, the extension listens for
+keys on the Workflows Console from the moment the page starts. It looks only
+for those keys and for keys typed in its own box. It does not keep or send
+any key, and it does nothing while the switch below is off.
+
+The list is kept in Chrome's storage for this extension, under that console's
+address, with the time it was read, until **Sync** reads it again or you press
+**Clear** beside Kept answers in Settings. It is kept for the console, not for
+each administrator: someone else who uses this same Chrome profile on that
+console sees the names of the flows and folders that were read. The switch
+**Find a flow in the Workflows Console** in Settings takes the button and its
+keys away.
+
 If you turn on **Live activity**, the extension also reads your org's System Log
 about once a minute while the panel is open, to show admin changes as they
 happen. It is off until you turn it on, and it pauses whenever the panel is
@@ -318,11 +354,11 @@ computer, in this browser profile. None of it is sent anywhere.
 | `timeFormat` | whether times are written 12-hour or 24-hour |
 | `timeZone` | the time zone Okta's times are written in |
 | `railPinned` | whether the navigation rail is pinned open |
-| `placesGuideClosed` | whether you closed **Where things are**, the guide to the six places at the top of Needs attention |
 | `syncFollow` | whether the panel follows the Admin Console |
 | `syncPush` | whether the console follows the panel |
 | `consoleActions` | whether the Command Center icon is shown in the Admin Console |
 | `consoleCards` | whether a click on a group rule or a person on Okta's group pages opens the extension's card |
+| `consoleFlowFind` | whether **Find a flow** is shown in Okta's Workflows Console |
 | `consolePos` | which corner of the Admin Console the icon sits in |
 | `workflowChecks` | which follow-up checks Workflows › Health runs |
 | `liveStrip` | whether Live activity is on, how often it checks, and when it pauses |
@@ -1057,6 +1093,19 @@ https://*.oktapreview.com/admin/*  https://*.oktapreview.com/report*
 https://*.okta-emea.com/admin/*    https://*.okta-emea.com/report*
 ```
 
+From version 1.37.0 it also runs one script of its own, for **Find a flow**, on
+Okta's Workflows Console, and none of the Admin Console's scripts there:
+
+```
+https://*.workflows.okta.com/*
+https://*.workflows.oktapreview.com/*
+https://*.workflows.okta-emea.com/*
+```
+
+These hosts are within the Okta sites the extension already had access to; no
+permission was added for them. What that script reads is under "What the
+extension reads", above.
+
 It does not run on Okta sign-in pages, on end-user dashboards, or on any other
 website, and it cannot see which other sites you visit, with one exception you
 start yourself: a live trace, below.
@@ -1219,6 +1268,8 @@ direction, and nothing else.
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates. From 1.28.1, also to learn from Chrome's refusal whether extensions are kept off an open tab's site, when no console tab is found (see "Where the extension runs") |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
+| a script on the Workflows Console hosts above (no further permission) | show **Find a flow** there and, when you open it, read the folders and flows from that console |
+| a keyboard command (no permission) | **Find a flow in Okta's Workflows Console** can be given a key of your choice at `chrome://extensions/shortcuts`. It has none until you give it one |
 | optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; returned when it stops, with retry on Chrome wake after any cleanup failure. Nothing is asked for at install |
 | `alarms` | wakes the worker to expire trace capture and retry removal of optional grants |
 | optional `webRequest` | asked for only when you start a live trace, to see that trace tab's requests to the sites it lists; returned if acquired for the trace, with retry on Chrome wake |
