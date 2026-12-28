@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 24, 2026 (version 1.37.1)
+Last updated: December 28, 2026 (version 1.38.0)
 
 ## The short version
 
@@ -292,15 +292,16 @@ there:
 - the folders;
 - for each folder, its flows.
 
-From those answers it keeps only this: for a folder its id, its name and the
-folder it is in; for a flow its id, its name, its folder and whether it is on.
-It does not read what a flow does, its cards, its connections, its tables or
-its history of runs. These are read-only requests to three addresses of the
-console itself (`/app/api/org`, `/app/api/group` and `/app/api/flo`). Okta does
-not publish them and may change them; if it does, the panel says that the
-flows could not be listed, and reads nothing else instead. What you type in
-its search box is matched in the page and sent nowhere. **Export** writes the
-list to a file on this computer.
+From those answers versions 1.37.0 and 1.37.1 kept only this: for a folder its
+id, its name and the folder it is in; for a flow its id, its name, its folder
+and whether it is on. Those versions did not read what a flow does, its cards,
+its connections or its history. From version 1.38.0 more is read and kept, as
+the part below says. These are read-only requests to addresses of the console
+itself (`/app/api/org`, `/app/api/group` and `/app/api/flo`, and from 1.38.0
+the ones named below). Okta does not publish them and may change them; if it
+does, the panel says what could not be read, and reads nothing else instead.
+What you type in its search box is matched in the page and sent nowhere.
+**Export** writes what is on the screen to a file on this computer.
 
 To open with Ctrl+K (Command+K on a Mac) or "/", and so that keys typed in
 its search box do not reach the page behind it, the extension listens for
@@ -315,6 +316,76 @@ each administrator: someone else who uses this same Chrome profile on that
 console sees the names of the flows and folders that were read. The switch
 **Find a flow in the Workflows Console** in Settings takes the button and its
 keys away.
+
+**From version 1.38.0, a flow in plain words, what starts a flow, where things
+are used, what to check and what changed.** The same panel now has five tabs.
+Everything it reads comes from that console, with the session you are signed
+in to there, by read-only requests. It never runs, turns on, turns off, edits
+or tests anything, and it never asks Okta to test a connection.
+
+- **This flow.** When you open the panel on a flow's page, it reads that one
+  flow (`/app/api/publisher/flo/<id>`) and Okta's own history of it
+  (`/app/api/flo/<id>/versions`), by itself, and says in plain words what
+  starts the flow, what each card does and what the flow changes. This is the
+  only place where the inside of a flow is read without a press, and it is
+  the flow whose page you opened. The words are worked out in the page by
+  rules; nothing is sent to a model or anywhere else. To write them it uses
+  what is typed into the cards, and it shows those values in the sentences.
+  What looks like a secret is cut out and said as "not shown": a field named
+  as a password, a secret, a token, an API key, an authorization, a
+  credential, a signature or a webhook; a value in the form of a known kind
+  of key; the values after the "?" of any address; and what follows "password
+  is" or "key is" in a text. This goes by name and by form, so it cannot
+  catch every secret that someone typed into a card as ordinary text. The
+  words for the flows you opened most recently, 30 at most, are kept with the
+  time each was read, so the tab opens at once the next time, together with
+  whether you chose **Show every step**. **Copy the words** puts them on the
+  clipboard, and **Export** writes them to a file on this computer.
+
+- **Flows.** From the same list of flows it now also keeps, for each flow:
+  Okta's number for it, the names of the cards and applications that list
+  names (the first card says what starts the flow), how many times it ran,
+  when it last ran, and when it was made and last edited. After the list is
+  shown it reads Okta's count of runs and errors for the flows of each folder
+  (`/app/api/org/flostats`) and keeps those two numbers for each flow.
+- **Used where.** Nothing inside a flow is read until you press the button
+  that says how many flows it will read. It then reads each flow once
+  (`/app/api/publisher/flo/<id>`) and the list of connections
+  (`/app/api/config`). From a flow it keeps, for each card: the application,
+  the card's name, the number of the connection the card uses, the numbers of
+  the flows it calls, and any Okta id of a group, an application or a person
+  typed into the card. It keeps nothing else that is typed into a card. From a
+  connection it keeps its number, its name and its application, and nothing
+  about how the connection signs in. An id or an Okta page address you paste
+  to look something up is matched in the page and sent nowhere.
+- **To check.** Worked out from the two readings above. Nothing more is read.
+- **Changed.** Each time **Sync** reads the list again, the list it replaces
+  is kept beside it (each flow's name, folder, whether it was on, and when it
+  was last edited), to say what is new, gone, turned on or off, renamed,
+  moved or edited. For flows that were edited, and only when you open this
+  tab, it reads Okta's own history of that flow (`/app/api/flo/<id>/versions`),
+  for at most 20 flows, and keeps who saved each version, when, and how many
+  cards changed.
+
+It does not read tables, the runs of a flow or what a run carried.
+
+These are kept in Chrome's storage for this extension, under that console's
+address, until **Sync** reads them again or you press **Clear** beside Kept
+answers in Settings. Like the list, they are kept for the console, not for
+each administrator: someone else who uses this same Chrome profile sees the
+names of flows, cards and connections, the names of the people who saved a
+flow, the Okta ids typed into cards, and, for the flows whose page was opened,
+the plain words with the values typed into their cards. That holds on the Admin Console too:
+an administrator who cannot open the Workflows Console, but uses this same
+Chrome profile for the same organization, sees the names of those flows,
+their folders and their cards in an access map (the next part).
+
+**Which flow did this, on the Admin Console side.** Where an access map says
+that Okta Workflows added someone to a group or assigned an application, the
+extension looks in what is kept for that organization's Workflows Console and
+names the flows that have that group or application typed into a card. It
+makes no request for this. If the flows were never read inside, it says so
+instead.
 
 If you turn on **Live activity**, the extension also reads your org's System Log
 about once a minute while the panel is open, to show admin changes as they
@@ -1268,7 +1339,7 @@ direction, and nothing else.
 | `sidePanel` | the interface is a Chrome side panel, so it can sit beside the console |
 | `scripting` | put the console-page script back into an admin tab that was already open, for example after the extension updates. From 1.28.1, also to learn from Chrome's refusal whether extensions are kept off an open tab's site, when no console tab is found (see "Where the extension runs") |
 | host access to the Admin Console paths above | follow which console screen you are on, and issue the same-origin read-only requests described above |
-| a script on the Workflows Console hosts above (no further permission) | show **Find a flow** there and, when you open it, read the folders and flows from that console |
+| a script on the Workflows Console hosts above (no further permission) | show **Find a flow** there and, when you open it, read the folders and flows from that console; from 1.38.0 also Okta's counts of runs and errors, and, only when you press the button for it, the cards inside each flow, the connections and a flow's history |
 | a keyboard command (no permission) | **Find a flow in Okta's Workflows Console** can be given a key of your choice at `chrome://extensions/shortcuts`. It has none until you give it one |
 | optional host access (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | asked for only when you connect a model to the Assistant, and only for that endpoint's address; given back when you press Forget. And when you start a live trace, only for the sites it lists; returned when it stops, with retry on Chrome wake after any cleanup failure. Nothing is asked for at install |
 | `alarms` | wakes the worker to expire trace capture and retry removal of optional grants |
