@@ -4,7 +4,7 @@
 An independent extension. Not affiliated with, endorsed by, or sponsored by
 Okta, Inc. Okta is a trademark of Okta, Inc.
 
-Last updated: December 28, 2026 (version 1.38.1)
+Last updated: December 29, 2026 (version 1.38.2)
 
 ## The short version
 
@@ -662,7 +662,16 @@ everything it stored.
 JSON includes the organization, exporter, timestamp and reading gaps. A plain CSV
 starts with the column headers. Selecting the CSV provenance option includes
 those details above the table. Partial directory exports identify gaps before
-download and include INCOMPLETE in the file name.
+download and include INCOMPLETE in the file name. From version 1.38.2 every CSV
+file the extension saves starts with its column headers, and its notes (what it
+is, the organization, the time it was read, a search or a filter, what could not
+be read) follow the last row, or come first when **Notes at the top of CSV
+files** is on in Settings, which is the same choice as the provenance option. A
+file's name says what the file is about, which can include the name of a person,
+a group or an application you were looking at, or the start of a question you
+typed to the Assistant; it says INCOMPLETE when rows are missing and, in fixed
+words, that a search or a filter was on. The words of a search on the Workflows
+Console are in the notes, not in the name.
 
 **In memory during a read.** An operation holds its pages while you work.
 Completed HTTP responses do not authorize another directory read. Live activity
